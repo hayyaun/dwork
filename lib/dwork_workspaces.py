@@ -554,7 +554,9 @@ def registry_command(
                 )
         finally:
             os.chdir(original)
-    return switch_workspace(directory, options, mode, preview, entries, name, force_confirm=force_confirm)
+    return switch_workspace(
+        directory, options, mode, preview, entries, name, force_confirm=force_confirm
+    )
 
 
 def prepare_launches(plan: ActivationPlan) -> ActivationPlan:
@@ -779,10 +781,14 @@ def switch_workspace(
     # First-time activation already asks for combined registration/switch consent;
     # discovered groups retain their separate group prompt. Child opt-outs must
     # not silently approve a parent-directory group switch.
-    confirm_activation = force_confirm or mode == "up" or (
-        mode == "activate" and existing is not None and not discovered
+    confirm_activation = (
+        force_confirm
+        or mode == "up"
+        or (mode == "activate" and existing is not None and not discovered)
     )
-    skip_activation_confirmation = not force_confirm and not discovered and not workspaces[0].confirm
+    skip_activation_confirmation = (
+        not force_confirm and not discovered and not workspaces[0].confirm
+    )
     if confirm_activation:
         print(
             "Workspace activation confirmation: "
@@ -855,7 +861,9 @@ def apply_prepared_activation(prepared, entries, *, confirmed=False):
     return 0
 
 
-def prepare_registered_workspaces(entries, names, preview, *, group_switch=False, force_confirm=False):
+def prepare_registered_workspaces(
+    entries, names, preview, *, group_switch=False, force_confirm=False
+):
     """Resolve and preflight the entire selection before any mutation or consent."""
     selected = dwork_registry.select_registrations(entries, names)
     for entry in selected:
@@ -885,7 +893,9 @@ def prepare_registered_workspaces(entries, names, preview, *, group_switch=False
 
 def up_registered_workspaces(entries, names, preview, *, force_confirm=False):
     """Prepare and approve all named destinations before starting any of them."""
-    selected, prepared = prepare_registered_workspaces(entries, names, preview, force_confirm=force_confirm)
+    selected, prepared = prepare_registered_workspaces(
+        entries, names, preview, force_confirm=force_confirm
+    )
     if preview:
         return 0
     if not all(confirm_prepared_activation(item, named=True) for item in prepared):

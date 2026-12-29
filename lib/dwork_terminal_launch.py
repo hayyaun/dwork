@@ -134,8 +134,17 @@ def linux_terminal_arguments(task, launcher):
     command = task_command(task)
     if launcher == "kitty":
         if task.window == "current":
-            return [sys.executable, "-B", str(Path(__file__).with_name("dwork_kitty.py")),
-                    "--cwd", str(task.cwd), "--title", task.title, "--", *command]
+            return [
+                sys.executable,
+                "-B",
+                str(Path(__file__).with_name("dwork_kitty.py")),
+                "--cwd",
+                str(task.cwd),
+                "--title",
+                task.title,
+                "--",
+                *command,
+            ]
         return [launcher, "--directory", str(task.cwd), "--title", task.title, "--", *command]
     if launcher == "gnome-terminal":
         return [

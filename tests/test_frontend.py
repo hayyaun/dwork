@@ -1,4 +1,5 @@
 """Local frontend transport, optional metrics, and selected scan registration."""
+
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,11 @@ class FrontendTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             result = []
-            thread = threading.Thread(target=lambda: result.append(dwork_common._frontend_confirm("Review?", work, timeout=2)))
+            thread = threading.Thread(
+                target=lambda: result.append(
+                    dwork_common._frontend_confirm("Review?", work, timeout=2)
+                )
+            )
             thread.start()
             for _ in range(100):
                 if (root / "prompt.json").exists():
@@ -42,10 +47,13 @@ class FrontendTests(unittest.TestCase):
             self.assertFalse(dwork_common._frontend_confirm("Review?", work, timeout=0.01))
 
     def test_metrics_use_exact_owned_identifiers_and_first_memory_value(self):
-        output = '\n'.join(json.dumps(x) for x in (
-            {"ID":"a", "CPUPerc":"2.10%", "MemUsage":"1.5MiB / 4GiB"},
-            {"ID":"other", "CPUPerc":"40%", "MemUsage":"3GiB / 4GiB"},
-        ))
+        output = "\n".join(
+            json.dumps(x)
+            for x in (
+                {"ID": "a", "CPUPerc": "2.10%", "MemUsage": "1.5MiB / 4GiB"},
+                {"ID": "other", "CPUPerc": "40%", "MemUsage": "3GiB / 4GiB"},
+            )
+        )
         with patch.object(dwork_status.dwork_docker, "docker", return_value=output) as docker:
             sample = dwork_status._container_metrics({"a", "b"})
             self.assertEqual(sample, {"a": (2.1, 1572864)})
@@ -57,13 +65,31 @@ class FrontendTests(unittest.TestCase):
             for name in ("alpha", "beta"):
                 path = root / name
                 path.mkdir()
-                (path / "dwork.yml").write_text(f"version: 1\nname: {name}\ncompose: {{enabled: false}}\n")
+                (path / "dwork.yml").write_text(
+                    f"version: 1\nname: {name}\ncompose: {{enabled: false}}\n"
+                )
             env = dict(os.environ, XDG_STATE_HOME=str(root / "state"))
+
             def run(*args):
-                return subprocess.check_output([sys.executable, "-B", str(LIB / "dwork.py"), *args], env=env, text=True)
+                return subprocess.check_output(
+                    [sys.executable, "-B", str(LIB / "dwork.py"), *args], env=env, text=True
+                )
+
             candidates = json.loads(run("scan", str(root), "--json"))["candidates"]
             self.assertEqual({Path(row["path"]).name for row in candidates}, {"alpha", "beta"})
             self.assertEqual(json.loads(run("list", "--json"))["workspaces"], [])
             run("scan", "--add", str(root / "alpha"))
-            self.assertEqual([row["name"] for row in json.loads(run("list", "--json", "--metrics"))["workspaces"]], ["alpha"])
-            self.assertEqual([Path(row["path"]).name for row in json.loads(run("scan", str(root), "--json"))["candidates"]], ["beta"])
+            self.assertEqual(
+                [
+                    row["name"]
+                    for row in json.loads(run("list", "--json", "--metrics"))["workspaces"]
+                ],
+                ["alpha"],
+            )
+            self.assertEqual(
+                [
+                    Path(row["path"]).name
+                    for row in json.loads(run("scan", str(root), "--json"))["candidates"]
+                ],
+                ["beta"],
+            )

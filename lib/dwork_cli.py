@@ -490,7 +490,9 @@ def main():
         print("       dwork group delete NAME [--dry-run]")
         print("       dwork status | doctor [Docker Compose global options]")
         print("       dwork list --names | completion bash|zsh")
-        print("       dwork list --json [--metrics] | status --json [Docker Compose global options]")
+        print(
+            "       dwork list --json [--metrics] | status --json [Docker Compose global options]"
+        )
         print(
             "Aliases: ls=list, sw=switch, reg=register, rm=forget, up=current workspace or start named workspaces, ps=status."
         )
@@ -507,7 +509,9 @@ def main():
         )
         print("switch: activate a remembered workspace; forget: remove only its registration.")
         print("up NAME...: start named registered workspaces together; leave all others running.")
-        print("--confirm-plan: require fresh activation-plan consent for named up/switch, even with confirm: false.")
+        print(
+            "--confirm-plan: require fresh activation-plan consent for named up/switch, even with confirm: false."
+        )
         print(
             "group: save reusable local selections of registered workspaces; editing never launches workloads."
         )
@@ -602,7 +606,12 @@ def main():
         return doctor(directory, options)
     if mode == "list":
         if options in (["--json"], ["--json", "--metrics"]) and not preview:
-            print(json.dumps(dwork_status.registered_snapshot(metrics="--metrics" in options), ensure_ascii=True))
+            print(
+                json.dumps(
+                    dwork_status.registered_snapshot(metrics="--metrics" in options),
+                    ensure_ascii=True,
+                )
+            )
             return 0
         if options == ["--names"] and not preview:
             for entry in sorted(dwork_registry.read_registry(), key=lambda e: e["name"]):
@@ -642,8 +651,10 @@ def main():
             if preview or len(options) != 2:
                 raise DworkError("Usage: dwork scan --add PATH")
             with dwork_registry.registry_lock():
-                return dwork_scan.register_selected_directory(options[1], dwork_registry.read_registry())
-        read_json = "--json" in options[:options.index("--") if "--" in options else len(options)]
+                return dwork_scan.register_selected_directory(
+                    options[1], dwork_registry.read_registry()
+                )
+        read_json = "--json" in options[: options.index("--") if "--" in options else len(options)]
         if read_json:
             if options.count("--json") != 1 or preview or "--dry-run" in options:
                 raise DworkError("Usage: dwork scan [PATH...] --json")
@@ -660,7 +671,12 @@ def main():
                 )
 
         if read_json:
-            print(json.dumps(dwork_scan.discover_snapshot(roots, dwork_registry.read_registry()), ensure_ascii=True))
+            print(
+                json.dumps(
+                    dwork_scan.discover_snapshot(roots, dwork_registry.read_registry()),
+                    ensure_ascii=True,
+                )
+            )
             return 0
 
         def scan():
@@ -718,12 +734,22 @@ def main():
         raise DworkError("Unknown command: " + options[0] + ". See dwork --help.")
     if preview:
         return dwork_workspaces.registry_command(
-            directory, options, mode, preview, name, dwork_registry.read_registry(),
+            directory,
+            options,
+            mode,
+            preview,
+            name,
+            dwork_registry.read_registry(),
             force_confirm=force_confirm,
         )
     with dwork_registry.registry_lock():
         return dwork_workspaces.registry_command(
-            directory, options, mode, preview, name, dwork_registry.read_registry(),
+            directory,
+            options,
+            mode,
+            preview,
+            name,
+            dwork_registry.read_registry(),
             force_confirm=force_confirm,
         )
 

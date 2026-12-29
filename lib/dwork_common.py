@@ -63,8 +63,12 @@ def _frontend_confirm(prompt: str, directory: str, *, timeout: float = 120) -> b
     root = Path(directory)
     try:
         info = root.lstat()
-        if (not root.is_absolute() or not stat.S_ISDIR(info.st_mode)
-            or info.st_uid != os.getuid() or info.st_mode & 0o077):
+        if (
+            not root.is_absolute()
+            or not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != os.getuid()
+            or info.st_mode & 0o077
+        ):
             raise DworkError("Frontend consent directory must be private and user-owned.")
     except OSError as error:
         raise DworkError("Frontend consent directory unavailable.") from error

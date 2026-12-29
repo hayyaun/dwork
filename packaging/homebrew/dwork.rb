@@ -28,9 +28,10 @@ class Dwork < Formula
     cp pkgshare/"completions/dwork.bash", bash_completion/"dwork" unless (bash_completion/"dwork").exist?
     zsh_completion.mkpath
     unless (zsh_completion/"_dwork").exist?
+      completion_source = (pkgshare/"completions/_dwork").to_s.shellescape
       (zsh_completion/"_dwork").write <<~ZSH
         #compdef dwork
-        source #{(pkgshare/"completions/_dwork").to_s.shellescape}
+        source #{completion_source}
         _dwork "$@"
       ZSH
     end

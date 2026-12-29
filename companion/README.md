@@ -2,10 +2,10 @@
 
 Optional, experimental native Linux/macOS and Windows-to-WSL tray companion.
 This is a separate Python distribution; ordinary `dwork-cli` installs stay GUI-free.
-Companion 0.2.2 supports `dwork-cli` 0.4.x, 0.5.x, and 0.6.x on native
-Linux/macOS (`>=0.4.0,<0.7`). Windows connects to the matching CLI in WSL instead.
-The portable 0.2.2 ZIP is published with CLI 0.6.0; native companion installation
-remains separate.
+Companion 0.2.3 supports `dwork-cli` 0.4.x through 0.7.x on native
+Linux/macOS (`>=0.4.0,<0.8`). Windows connects to the matching CLI in WSL instead.
+The previously published portable 0.2.2 ZIP remains available; native companion
+installation remains separate.
 
 From a checkout on native Linux/macOS, `make install TRAY=1` optionally includes
 this separate package with the managed CLI install. It creates a separate companion

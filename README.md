@@ -22,6 +22,10 @@ Switches stop eligible registered workspaces; locked workspaces and unregistered
 projects stay running. Use `dwork scan` to find and remember existing projects;
 see [getting started](#get-started).
 
+The 0.7.0 CLI adds an optional frontend protocol, read-only scan results, container
+resource metrics, and Kitty support. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
+is an example of a separate graphical frontend; no GUI is required to use dwork.
+
 ## Install
 
 ```sh

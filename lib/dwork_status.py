@@ -31,8 +31,18 @@ def _memory_bytes(value):
     match = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*(B|kB|KB|MB|GB|TB|KiB|MiB|GiB|TiB)\s*", value)
     if not match:
         raise ValueError("Invalid Docker memory value")
-    units = {"B": 1, "kB": 1000, "KB": 1000, "MB": 1000**2, "GB": 1000**3, "TB": 1000**4,
-             "KiB": 1024, "MiB": 1024**2, "GiB": 1024**3, "TiB": 1024**4}
+    units = {
+        "B": 1,
+        "kB": 1000,
+        "KB": 1000,
+        "MB": 1000**2,
+        "GB": 1000**3,
+        "TB": 1000**4,
+        "KiB": 1024,
+        "MiB": 1024**2,
+        "GiB": 1024**3,
+        "TiB": 1024**4,
+    }
     return round(float(match[1]) * units[match[2]])
 
 
@@ -41,7 +51,9 @@ def _container_metrics(ids):
     if not ids:
         return {}
     try:
-        output = dwork_docker.docker("stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *sorted(ids), timeout=12)
+        output = dwork_docker.docker(
+            "stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *sorted(ids), timeout=12
+        )
         stats = {}
         for line in output.splitlines():
             value = json.loads(line)
@@ -127,8 +139,13 @@ def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
         )
         if metrics:
             metric_ids[entry["name"]] = (
-                {item["Id"] for item in selected if item["State"]["Status"] in ("running", "restarting")}
-                if current_target and visible else None
+                {
+                    item["Id"]
+                    for item in selected
+                    if item["State"]["Status"] in ("running", "restarting")
+                }
+                if current_target and visible
+                else None
             )
         rows.append(
             {
@@ -163,9 +180,13 @@ def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
         for row in rows:
             ids = metric_ids[row["name"]]
             row["container_metrics"] = (
-                {"cpu_percent": sum(measured[i][0] for i in ids),
-                 "memory_bytes": sum(measured[i][1] for i in ids), "sampled_containers": len(ids)}
-                if ids is not None and ids.issubset(measured) else None
+                {
+                    "cpu_percent": sum(measured[i][0] for i in ids),
+                    "memory_bytes": sum(measured[i][1] for i in ids),
+                    "sampled_containers": len(ids),
+                }
+                if ids is not None and ids.issubset(measured)
+                else None
             )
     return {"schema_version": SCHEMA_VERSION, "scope": scope, "docker": docker, "workspaces": rows}
 

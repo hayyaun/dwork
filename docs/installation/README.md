@@ -26,6 +26,9 @@ CLI 0.6.1 and the portable Windows companion 0.2.2 are published in
 [GitHub release v0.6.1](https://github.com/hayyaun/dwork/releases/tag/v0.6.1);
 see the [package options below](#python-homebrew-and-debian-packages).
 
+Source CLI 0.7.0 supports the optional frontend protocol and Kitty; native
+companion 0.2.3 accepts CLI versions 0.4.x through 0.7.x.
+
 ## One-line installation
 
 ```sh
@@ -110,8 +113,8 @@ WSL. Installing or launching the portable app does not enable Windows sign-in st
 
 ## Optional native tray
 
-The default installer remains CLI-only. Companion 0.2.2 supports CLI 0.4.x, 0.5.x, and
-0.6.x on native Linux/macOS; earlier companion 0.2.0 supports CLI 0.4.x.
+The default installer remains CLI-only. Companion 0.2.3 supports CLI 0.4.x through
+0.7.x on native Linux/macOS; earlier companion 0.2.0 supports CLI 0.4.x.
 Opt in to the separate `dwork-tray` package from source with:
 
 ```sh

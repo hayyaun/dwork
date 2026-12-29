@@ -76,7 +76,8 @@ and `PYTHON` environment choices. It leaves shell startup files alone and prints
 any needed PATH setup. Its temporary checkout is removed; uninstall requires a
 fresh or existing checkout and `make uninstall` with the same prefix. Do not
 confuse a checkout of `main` with a versioned release package.
-Companion 0.2.2 pairs with CLI 0.4.x, 0.5.x, or 0.6.x on native Linux/macOS;
+Companion 0.2.3 pairs with CLI 0.4.x through 0.7.x on native Linux/macOS;
+companion 0.2.2 pairs with CLI 0.4.x through 0.6.x;
 companion 0.2.1 pairs with CLI 0.4.x or 0.5.x;
 earlier companion 0.2.0 pairs with CLI 0.4.x.
 Updating the skill alone does not update either package. The native source installer offers `TRAY=1` (also `make install TRAY=1`) to include
@@ -97,6 +98,8 @@ requires sourcing after Oh My Zsh/`compinit`. Python installs, older source
 checkouts, and prefixes outside the shell's search path need explicit setup.
 Do not assume older published assets include the new paths or loader behavior;
 see the bundled reference before suggesting a shell change.
+CLI 0.7.0 adds optional frontend confirmations, scan JSON, container metrics,
+and Kitty support; do not assume earlier release packages support these options.
 CLI 0.6.1 packages and the optional portable Windows tray 0.2.2 are available from
 [GitHub Releases](https://github.com/hayyaun/dwork/releases/tag/v0.6.1); select the
 appropriate platform package and verify its checksum before installation.

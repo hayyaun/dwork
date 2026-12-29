@@ -17,7 +17,8 @@ CI jobs do not publish to PyPI, a Homebrew tap, AUR, or an apt repository.
 
 ## Current verification paths
 
-CLI 0.6.1 and companion 0.2.2 are versioned independently. Native companion
+CLI 0.7.0 and companion 0.2.3 are versioned independently. Native companion
+0.2.3 supports CLI 0.4.x through 0.7.x (`>=0.4.0,<0.8`). Earlier native companion
 0.2.2 supports CLI 0.4.x, 0.5.x, and 0.6.x (`>=0.4.0,<0.7`); companion 0.2.1
 supports CLI 0.4.x/0.5.x and 0.2.0 supports CLI 0.4.x. Windows embeds its runtime
 and connects to the selected CLI in WSL. Source recipes pin the verified immutable
