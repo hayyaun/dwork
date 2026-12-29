@@ -4,6 +4,7 @@
 The Dwork CLI owns live plans, locks, tasks and consent. The runner only
 transports output and exact-ID replies through a private runtime directory.
 """
+
 import fcntl
 import json
 import os
@@ -33,7 +34,10 @@ def read(path, default=None):
 
 
 def base_dir(*, create=True):
-    root = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "hayyaun-dwork-noctalia"
+    root = (
+        Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+        / "hayyaun-dwork-noctalia"
+    )
     if create:
         root.mkdir(mode=0o700, exist_ok=True)
     elif not root.exists():
@@ -62,13 +66,20 @@ def resolve_dwork(source):
     else:
         raise ValueError("Dwork executable unavailable; Workspaces requires Dwork 0.7.0 or newer")
     try:
-        result = subprocess.run([*command, "--version"], stdin=subprocess.DEVNULL,
-                                capture_output=True, text=True, timeout=5)
+        result = subprocess.run(
+            [*command, "--version"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
     except (OSError, subprocess.TimeoutExpired):
         raise ValueError("Could not check the installed Dwork version") from None
     match = re.fullmatch(r"dwork\s+(\d+)\.(\d+)\.(\d+)", result.stdout.strip())
     if result.returncode or not match or tuple(map(int, match.groups())) < (0, 7, 0):
-        raise ValueError("Workspaces requires Dwork 0.7.0 or newer; upgrade before using native operations")
+        raise ValueError(
+            "Workspaces requires Dwork 0.7.0 or newer; upgrade before using native operations"
+        )
     return command
 
 
@@ -99,12 +110,22 @@ def add_selected(root, directory, source):
         except BlockingIOError:
             raise ValueError("A Dwork operation is already running") from None
         try:
-            res = subprocess.run(command, cwd=cwd, stdin=subprocess.DEVNULL,
-                                 capture_output=True, text=True, timeout=12)
+            res = subprocess.run(
+                command,
+                cwd=cwd,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=12,
+            )
         except subprocess.TimeoutExpired:
-            raise ValueError("Registration timed out; refresh the workspace list before retrying") from None
+            raise ValueError(
+                "Registration timed out; refresh the workspace list before retrying"
+            ) from None
         if res.returncode:
-            raise ValueError(res.stderr.strip() or res.stdout.strip() or "Dwork registration failed")
+            raise ValueError(
+                res.stderr.strip() or res.stdout.strip() or "Dwork registration failed"
+            )
         return {"registered": True}
     finally:
         os.close(fd)
@@ -126,11 +147,27 @@ def start(root, action, name, source):
         try:
             # The worker inherits the lock for its lifetime. No process group
             # kill or background service is needed; Dwork owns its task lifecycles.
-            subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "worker", sid, str(lock_fd), cwd, *command],
-                pass_fds=(lock_fd,), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL, start_new_session=True)
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(Path(__file__).resolve()),
+                    "worker",
+                    sid,
+                    str(lock_fd),
+                    cwd,
+                    *command,
+                ],
+                pass_fds=(lock_fd,),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
         except OSError:
-            atomic(session / "state.json", {"id": sid, "action": action, "name": name, "running": False, "exit_code": 1})
+            atomic(
+                session / "state.json",
+                {"id": sid, "action": action, "name": name, "running": False, "exit_code": 1},
+            )
             raise
         return status(root)
     finally:
@@ -145,8 +182,14 @@ def worker(root, sid, lock_fd, cwd, command):
     try:
         with (session / "output.log").open("w") as log:
             try:
-                code = subprocess.run(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                                      stdout=log, stderr=subprocess.STDOUT).returncode
+                code = subprocess.run(
+                    command,
+                    cwd=cwd,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                ).returncode
             except OSError as error:
                 print(f"Failed to execute Dwork: {error}", file=log)
     finally:
@@ -171,13 +214,21 @@ def status(root):
                 pass
             else:
                 # A dead runner must not look busy forever or imply success.
-                state.update(running=False, exit_code=1, error="Operation worker exited unexpectedly; inspect Dwork status")
+                state.update(
+                    running=False,
+                    exit_code=1,
+                    error="Operation worker exited unexpectedly; inspect Dwork status",
+                )
                 atomic(session / "state.json", state)
         finally:
             os.close(fd)
     prompt = read(session / "prompt.json", {})
     reply = read(session / "reply.json", {})
-    if state.get("running") and prompt.get("pending") is True and reply.get("id") != prompt.get("id"):
+    if (
+        state.get("running")
+        and prompt.get("pending") is True
+        and reply.get("id") != prompt.get("id")
+    ):
         state["prompt"] = prompt
     try:
         with (session / "output.log").open("rb") as handle:
@@ -198,7 +249,11 @@ def answer(root, sid, token, approve):
         fcntl.flock(fd, fcntl.LOCK_EX)
         state = status(root)
         prompt = state.get("prompt") or {}
-        if not state.get("running") or prompt.get("id") != token or not re.fullmatch(r"[0-9a-f]{32}", token):
+        if (
+            not state.get("running")
+            or prompt.get("id") != token
+            or not re.fullmatch(r"[0-9a-f]{32}", token)
+        ):
             raise ValueError("Confirmation is stale or already answered")
         atomic(session / "reply.json", {"id": token, "approve": approve})
         return {"answered": True}
@@ -212,7 +267,9 @@ def main(argv):
         if argv == ["status", "wait"]:
             time.sleep(0.75)
         root = base_dir(create=False)
-        print(json.dumps(status(root) if root is not None else {"running": False}, ensure_ascii=True))
+        print(
+            json.dumps(status(root) if root is not None else {"running": False}, ensure_ascii=True)
+        )
         return 0
     root = base_dir()
     if argv[:1] == ["worker"]:
