@@ -45,6 +45,8 @@ it does not check running containers or desktop prerequisites.
 The macOS and browser options in this skill require dwork 0.3.0 or newer.
 Check the installed package version or source tag before using them with an
 older installation; updating the skill alone does not update dwork.
+The independent [Noctalia companion](https://github.com/hayyaun/dwork/blob/main/integrations/noctalia/dwork/README.md) is in development; do not claim catalog availability until published. Its opt-in IPC preserves the same live Dwork confirmations.
+
 Stopping outgoing tracked commands during switches is available in 0.4.0+;
 verify the installed runtime includes this behavior before promising it.
 CLI 0.7.0 adds optional `host_services` for explicit Linux user systemd

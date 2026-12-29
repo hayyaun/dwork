@@ -1,0 +1,68 @@
+{
+  "name": "Dwork",
+  "settings": {
+    "external_ipc": {
+      "label": "External plugin integration",
+      "description": "Allow opt-in local Noctalia plugins to query and operate Dwork. External callers must ask for user confirmation before mutations."
+    },
+    "scan_dirs": {
+      "label": "Workspace scan folders",
+      "description": "Directories to search for existing Dwork or Compose projects."
+    }
+  },
+  "action": {
+    "start": "Start",
+    "switch": "Switch",
+    "stop": "Stop",
+    "lock": "Lock",
+    "unlock": "Unlock"
+  },
+  "status": {
+    "running": "Running",
+    "partial": "Partial",
+    "locked": "Locked",
+    "protected": "Protected",
+    "containers": "Stopped",
+    "host_only": "Host only",
+    "different_target": "Different Docker target",
+    "docker_unavailable": "Docker unavailable",
+    "directory_unavailable": "Directory unavailable",
+    "no_containers": "No containers",
+    "unknown": "Unknown"
+  },
+  "panel": {
+    "title": "Dwork · Workspaces",
+    "search": "Search workspaces",
+    "scan": "Scan",
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "back": "Back to workspaces",
+    "loading": "Loading workspaces…",
+    "no_match": "No matching workspaces. Scan to discover projects.",
+    "scanning": "Scanning…",
+    "no_candidates": "No unregistered candidates yet.",
+    "scan_root": "Configured scan folders (or enter a path)",
+    "scan_hint": "Scan only discovers candidates; Add registers a selected directory without starting it.",
+    "add": "Add",
+    "adding": "Adding…",
+    "added": "Workspace registered. No workloads changed.",
+    "working": "Working…",
+    "finished": "Finished",
+    "planning": "Preparing plan…",
+    "waiting": "Dwork is working. You can close the panel; unanswered confirmations expire safely.",
+    "confirm_hint": "Dwork will operate only on the selected registered workspace and respect its protection rules.",
+    "partial_scan": "Some scan paths could not be read.",
+    "missing_python": "Python 3 is required.",
+    "unavailable": "Dwork bridge unavailable.",
+    "failed": "Dwork request failed.",
+    "queue_failed": "Dwork request could not be queued.",
+    "invalid_inventory": "Invalid inventory.",
+    "invalid_operation": "Invalid operation state.",
+    "containers": "Containers {running}/{total}",
+    "host": "Host {running}/{total}",
+    "tasks": "Tasks {count}"
+  }
+}

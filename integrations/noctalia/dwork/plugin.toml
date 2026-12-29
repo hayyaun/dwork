@@ -1,0 +1,46 @@
+id = "hayyaun/dwork"
+name = "Dwork"
+version = "0.1.0"
+plugin_api = 63
+author = "Hayyan Hami"
+license = "MIT"
+icon = "folder-code"
+description = "Manage registered development workspaces, host services, and existing Compose containers."
+tags = ["development", "system", "utility"]
+dependencies = ["dwork", "python3"]
+
+[[setting]]
+key = "external_ipc"
+type = "bool"
+label_key = "settings.external_ipc.label"
+description_key = "settings.external_ipc.description"
+default = false
+
+[[setting]]
+key = "scan_dirs"
+type = "string_list"
+label_key = "settings.scan_dirs.label"
+description_key = "settings.scan_dirs.description"
+default = ["~/projects"]
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[panel]]
+id = "manager"
+entry = "panel.luau"
+width = 740
+height = 600
+placement = "floating"
+position = "center"
+
+[[widget]]
+id = "dwork"
+entry = "widget.luau"
+[widget.actions]
+left = "panel-toggle hayyaun/dwork:manager"
+
+[[shortcut]]
+id = "toggle"
+entry = "shortcut.luau"

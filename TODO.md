@@ -174,3 +174,5 @@
 Keep the existing-container-only promise. Builds, deployments, and a large GUI are outside the current roadmap.
 
 - [x] Validate the portable Windows ZIP in CI and launch it on a real Windows host from the Linux filesystem; bundled helper/resources and no-external-Python fixture checks pass. Real interactive desktop behavior remains a separate check above.
+
+- [ ] Independent Dwork Noctalia companion following the Shipyard author’s proposal (#2011): local panel, IPC v1 adapter, reference client and sample thumbnail implemented; installed runtime and opt-in/denial verified on Noctalia 5.8.0. Request maintainer invitation through Community Discussions; submit a focused new-plugin PR only after invitation.
