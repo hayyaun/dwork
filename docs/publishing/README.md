@@ -2,6 +2,19 @@
 
 [Project home](../../README.md) · [Installation](../installation/README.md)
 
+[GitHub release v0.7.0](https://github.com/hayyaun/dwork/releases/tag/v0.7.0)
+is public and ships six packages: CLI wheel/source, Debian/Ubuntu, Fedora 44,
+Arch, and portable Windows tray 0.2.3, plus
+[SHA256SUMS](https://github.com/hayyaun/dwork/releases/download/v0.7.0/SHA256SUMS).
+All five [tag release jobs](https://github.com/hayyaun/dwork/actions/runs/52570664826)
+passed for commit `9ee1f738bc0372ae9a2ef9095103410615a65974`, including checksum
+verification of all six package artifacts. The manifest matches public GitHub
+asset digests; the public wheel was independently downloaded and its size and
+SHA-256 verified. The five larger packages were not downloaded again locally.
+All 12 [pre-tag package verification jobs](https://github.com/hayyaun/dwork/actions/runs/52565536435)
+and the [portable Windows run](https://github.com/hayyaun/dwork/actions/runs/52565536484)
+passed after retries of cancelled macOS runners and a Windows fixture timeout.
+
 [GitHub release v0.6.1](https://github.com/hayyaun/dwork/releases/tag/v0.6.1)
 ships the CLI wheel, source distribution, Debian/Ubuntu, Fedora 44, and Arch
 packages, plus the optional portable Windows tray 0.2.2. All five
@@ -28,8 +41,8 @@ CLI **0.7.0** introduces optional frontend confirmations, read-only JSON scannin
 selected registration, container metrics, native Kitty support, and explicit Linux
 user systemd Host Services with dependency/readiness and reverse shutdown. Companion
 **0.2.3** extends the native dependency range to `dwork-cli>=0.4.0,<0.8` and shows additive host-service state in its workspace summaries. The [Shipyard integration](https://github.com/hayyaun/shipyard)
-is a separate optional frontend. Published download instructions remain pinned
-to verified assets until the new release is validated.
+is a separate optional frontend. Current download instructions refer to the
+verified 0.7.0 GitHub release.
 
 CLI **0.6.1** adds project-local `AGENTS.md` guidance to `dwork init` and an
 optional default workspace name in `dwork.yml`. Wheel and source distribution

@@ -47,14 +47,14 @@ Check the installed package version or source tag before using them with an
 older installation; updating the skill alone does not update dwork.
 Stopping outgoing tracked commands during switches is available in 0.4.0+;
 verify the installed runtime includes this behavior before promising it.
-CLI 0.7.0 source adds optional `host_services` for explicit Linux user systemd
+CLI 0.7.0 adds optional `host_services` for explicit Linux user systemd
 units: resolve safe project-local cwd, reuse active units, optionally recreate
 named transient units, wait for container and service dependencies, and stop in
 reverse order. Review `dwork doctor` and the dry-run; explicit registration is
 required and may upgrade the registry to version 3. For systemd services, use an existing exact unit and its actual workspace cwd;
 optional `command` and non-secret `environment` recreate a missing transient unit.
 Keep app-specific preparation in a project-owned launcher; do not copy private environment
-values or ephemeral paths into a shared config. Read [Host services](references/configuration.md#host-services-070-source)
+values or ephemeral paths into a shared config. Read [Host services](references/configuration.md#host-services-070)
 for dependency and health semantics. Never silently adopt a unit,
 install/enable system units, or supply unrequested commands. Bulk scans skip host
 service registration; use exact `scan --add PATH` only after user selection.
@@ -111,8 +111,8 @@ Do not assume older published assets include the new paths or loader behavior;
 see the bundled reference before suggesting a shell change.
 CLI 0.7.0 adds optional frontend confirmations, scan JSON, container metrics,
 and Kitty support; do not assume earlier release packages support these options.
-CLI 0.6.1 packages and the optional portable Windows tray 0.2.2 are available from
-[GitHub Releases](https://github.com/hayyaun/dwork/releases/tag/v0.6.1); select the
+CLI 0.7.0 packages and the optional portable Windows tray 0.2.3 are available from
+[GitHub Releases](https://github.com/hayyaun/dwork/releases/tag/v0.7.0); select the
 appropriate platform package and verify its checksum before installation.
 Source build/test prerequisites differ from installed runtime dependencies:
 Git is required by the source installer and package regression tests, but the

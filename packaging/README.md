@@ -2,16 +2,17 @@
 
 - [AUR](aur/README.md): v0.6.0 recipe with native completion entries; submission pending.
 - [Homebrew](homebrew/README.md): v0.6.0 formula, shared recipe template, and exact-checkout verification; public tap pending.
-- [Python / PyPI](python/README.md): v0.6.1 wheel/sdist recipes and console entry point; TestPyPI/PyPI publication pending.
-- [Debian / Ubuntu](debian/README.md): v0.6.1-1 debhelper packaging; no signed apt repository.
+- [Python / PyPI](python/README.md): v0.7.0 wheel/sdist recipes and console entry point; TestPyPI/PyPI publication pending.
+- [Debian / Ubuntu](debian/README.md): v0.7.0-1 debhelper packaging; no signed apt repository.
 - [Fedora and Arch](../docs/publishing/README.md#automated-github-release-assets): RPM/pacman builds with versions taken from the release tag; AUR publication is separate.
 
-Verified v0.6.1 CLI Python, Debian/Ubuntu, Fedora 44, and Arch packages, plus
-portable Windows tray 0.2.2, are published in
-[GitHub Releases](https://github.com/hayyaun/dwork/releases/tag/v0.6.1), with
-[SHA256SUMS](https://github.com/hayyaun/dwork/releases/download/v0.6.1/SHA256SUMS).
-All six downloads match the manifest and GitHub sizes and digests. The tag
-points to `243a86e`, and the installed CLI generates `AGENTS.md` with `dwork init`.
+Verified v0.7.0 CLI Python, Debian/Ubuntu, Fedora 44, and Arch packages, plus
+portable Windows tray 0.2.3, are published in
+[GitHub Releases](https://github.com/hayyaun/dwork/releases/tag/v0.7.0), with
+[SHA256SUMS](https://github.com/hayyaun/dwork/releases/download/v0.7.0/SHA256SUMS).
+All six package hashes passed the release workflow and match the public manifest
+and GitHub digests. The 68 KB public wheel was independently downloaded and
+its size and SHA-256 verified. The tag points to `9ee1f73`.
 These recipes and
 CI jobs do not publish to PyPI, a Homebrew tap, AUR, or an apt repository.
 

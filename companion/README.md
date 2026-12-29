@@ -4,7 +4,7 @@ Optional, experimental native Linux/macOS and Windows-to-WSL tray companion.
 This is a separate Python distribution; ordinary `dwork-cli` installs stay GUI-free.
 Companion 0.2.3 supports `dwork-cli` 0.4.x through 0.7.x on native
 Linux/macOS (`>=0.4.0,<0.8`). Windows connects to the matching CLI in WSL instead.
-The previously published portable 0.2.2 ZIP remains available; native companion
+The portable 0.2.3 ZIP is now published; native companion
 installation remains separate.
 
 From a checkout on native Linux/macOS, `make install TRAY=1` optionally includes
@@ -24,8 +24,8 @@ dwork-tray
 Linux needs PyGObject and AppIndicator/Ayatana introspection plus a compatible tray
 host; GNOME may need indicator extension support. macOS needs Python 3.13+ and Cocoa.
 
-An optional [portable Windows ZIP in v0.6.0](https://github.com/hayyaun/dwork/releases/download/v0.6.0/dwork-tray-0.2.2-windows-x64.zip)
-includes tray 0.2.2, the terminal helper, and runtime.
+An optional [portable Windows ZIP in v0.7.0](https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-tray-0.2.3-windows-x64.zip)
+includes tray 0.2.3, the terminal helper, and runtime.
 It connects to the existing CLI in WSL; no separate Windows Python setup is needed.
 From the extracted folder in PowerShell:
 

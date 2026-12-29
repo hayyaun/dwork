@@ -345,7 +345,7 @@ Repeated activations open the configured URLs again. A failed
 probe/opener stops further browser entries; completed task/container changes
 remain in place. `down` does not close browser windows.
 
-## Host services (0.7.0 source)
+## Host services (0.7.0)
 
 Use `host_services` for an explicit, project-owned Linux `systemd-user` unit.
 Each entry requires `name`, `driver: systemd-user`, and exact `.service` `unit`;
@@ -472,16 +472,17 @@ or real GUI verification.
 
 ## Optional tray and JSON observations
 
-The separate `dwork-tray` 0.2.2 package supports native CLI 0.4.x, 0.5.x, and
-0.6.x (`>=0.4.0,<0.7`); companion 0.2.1 supports CLI 0.4.x/0.5.x, and 0.2.0 supports
+The separate `dwork-tray` 0.2.3 package supports native CLI 0.4.x through
+0.7.x (`>=0.4.0,<0.8`); companion 0.2.2 supports CLI 0.4.x through 0.6.x,
+and companion 0.2.1 supports CLI 0.4.x/0.5.x, and 0.2.0 supports
 native CLI 0.4.x. The companion targets native Linux/macOS and a
 Windows host connected to one explicitly selected WSL distribution.
 It lists saved workspaces, refreshes status periodically/after operations, and opens
 existing CLI commands in operation terminals. Native Linux requires AppIndicator or
 Ayatana plus compatible tray-host support; macOS requires Python 3.13+ and Cocoa.
 A dependency/menu test is not proof of desktop rendering. An optional portable Windows ZIP bundles the tray, helper, and runtime.
-[Release v0.6.1](https://github.com/hayyaun/dwork/releases/tag/v0.6.1) includes
-tray 0.2.2 and a checksum manifest. It connects
+[Release v0.7.0](https://github.com/hayyaun/dwork/releases/tag/v0.7.0) includes
+tray 0.2.3 and a checksum manifest. It connects
 to the matching CLI in a selected Linux interpreter; no separate Windows Python
 setup is needed. The extracted folder may remain on Linux and execute through its
 Windows UNC path. The app accepts explicit selection with `--wsl-distribution NAME`
