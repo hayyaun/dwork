@@ -63,6 +63,13 @@
           "path": {
             "type": "string"
           },
+          "display": {
+            "type": "object",
+            "description": "Optional display metadata from the workspace configuration; omitted when unavailable.",
+            "properties": {"icon": {"type": "string", "description": "Resolved absolute local image path inside the workspace."}},
+            "required": ["icon"],
+            "additionalProperties": false
+          },
           "status": {
             "type": "string"
           },

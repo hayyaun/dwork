@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import math
+from pathlib import PurePosixPath
 import re
 from urllib.parse import urlsplit
 from ipaddress import ip_address
@@ -52,6 +53,7 @@ class WorkspaceConfig:
     browsers: tuple[BrowserConfig, ...]
     name: str | None = None
     host_services: tuple[HostService, ...] = ()
+    display_icon: str | None = None
 
 
 def lock_value(config):
@@ -118,9 +120,32 @@ def decode_config(text):
             "terminals",
             "browsers",
             "host_services",
+            "display",
         ),
         "dwork.yml",
     )
+
+
+ICON_SUFFIXES = {".png", ".svg", ".jpg", ".jpeg", ".webp"}
+
+
+def parse_display_icon(config) -> str | None:
+    """Presentation metadata is optional and cannot name paths outside the project."""
+    display = mapping(config.get("display", {}), ("icon",), "display")
+    if "icon" not in display:
+        return None
+    value = display["icon"]
+    if (
+        not isinstance(value, str)
+        or not value
+        or value.startswith(("/", "~"))
+        or any(ord(c) < 32 or ord(c) == 127 or c in "\\:" for c in value)
+    ):
+        raise DworkError("display.icon must be a relative local image path inside the workspace.")
+    path = PurePosixPath(value)
+    if ".." in path.parts or path.suffix.lower() not in ICON_SUFFIXES:
+        raise DworkError("display.icon must be a workspace-relative PNG, SVG, JPEG, or WebP path.")
+    return value
 
 
 def timeout_value(value, where):
@@ -252,6 +277,7 @@ def parse_config(cfg) -> WorkspaceConfig:
             "terminals",
             "browsers",
             "host_services",
+            "display",
         ),
         "dwork.yml",
     )
@@ -345,4 +371,5 @@ def parse_config(cfg) -> WorkspaceConfig:
         tuple(browsers),
         name,
         parse_host_services(cfg.get("host_services", [])),
+        parse_display_icon(cfg),
     )

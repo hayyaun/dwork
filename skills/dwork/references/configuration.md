@@ -345,6 +345,26 @@ Repeated activations open the configured URLs again. A failed
 probe/opener stops further browser entries; completed task/container changes
 remain in place. `down` does not close browser windows.
 
+## Workspace icon (development source)
+
+```yaml
+display:
+  icon: assets/logo.svg
+```
+
+This optional presentation-only field is relative to the directory containing
+`dwork.yml`. Use an existing local PNG, static self-contained SVG, JPEG, or WebP
+(up to 1 MiB); absolute paths, parent traversal and external SVG resources are
+not supported. An unavailable or unsafe image is omitted from `list --json` and
+`status --json`. A frontend can use the optional `display.icon` absolute path,
+with its own generic fallback. The icon is never executed, downloaded, copied,
+or stored in the workspace registry, and missing images do not change launch,
+shutdown, ownership or lock policy. Existing registrations pick up edits on the
+next status refresh; no re-registration is necessary.
+
+This is available in the current development source, not the published 0.7.0
+package. Older CLIs reject the new config key; update the CLI before adding it.
+
 ## Host services (0.7.0)
 
 Use `host_services` for an explicit, project-owned Linux `systemd-user` unit.

@@ -109,6 +109,10 @@ requires sourcing after Oh My Zsh/`compinit`. Python installs, older source
 checkouts, and prefixes outside the shell's search path need explicit setup.
 Do not assume older published assets include the new paths or loader behavior;
 see the bundled reference before suggesting a shell change.
+Current development source optionally accepts `display.icon: assets/logo.svg` for
+frontend artwork. Use an existing workspace-relative image; do not add this new
+key to projects using the published 0.7.0 or older CLI. This metadata never
+changes lifecycle behavior; see the [workspace icon reference](references/configuration.md#workspace-icon-development-source).
 CLI 0.7.0 adds optional frontend confirmations, scan JSON, container metrics,
 and Kitty support; do not assume earlier release packages support these options.
 CLI 0.7.0 packages and the optional portable Windows tray 0.2.3 are available from

@@ -217,7 +217,13 @@ def ensure_ready(service):
         state = adapter.inspect(service)
         if state.state in {"missing", "inactive", "failed", "deactivating"}:
             raise DworkError(
-                "Host service is not running: " + service.unit + " (" + state.state + ")"
+                "Host service is not running: "
+                + service.unit
+                + " ("
+                + state.state
+                + "). Inspect its user journal: journalctl --user -u "
+                + service.unit
+                + " -n 50 --no-pager"
             )
         if state.state in {"active", "reloading"}:
             if service.health_url is None:

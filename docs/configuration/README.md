@@ -15,6 +15,26 @@ and keeping `dwork.yml` current. The preview shows this guidance too.
 container inspection, health waits, or launches. Compose references require the
 Compose CLI but no running daemon. See [configuration helpers](../usage/README.md#version-initialization-and-validation).
 
+## Workspace icon (development source)
+
+```yaml
+display:
+  icon: assets/logo.svg
+```
+
+This optional presentation-only field is relative to the directory containing
+`dwork.yml`. Use an existing local PNG, static self-contained SVG, JPEG, or WebP
+(up to 1 MiB); absolute paths, parent traversal and external SVG resources are
+not supported. An unavailable or unsafe image is omitted from `list --json` and
+`status --json`. A frontend can use the optional `display.icon` absolute path,
+with its own generic fallback. The icon is never executed, downloaded, copied,
+or stored in the workspace registry, and missing images do not change launch,
+shutdown, ownership or lock policy. Existing registrations pick up edits on the
+next status refresh; no re-registration is necessary.
+
+This is available in the current development source, not the published 0.7.0
+package. Older CLIs reject the new config key; update the CLI before adding it.
+
 ## Example: database plus a host backend
 
 ```yaml
@@ -219,7 +239,9 @@ host_services:
   name, driver, unit and resolved cwd. Older CLI builds reject this registry
   before mutation; update the CLI before adopting it. A status observation is
   native service state, not a guarantee of application readiness. HTTP readiness
-  is checked during activation rather than slowing down the read-only list.
+  is checked during activation rather than slowing down the read-only list. If a
+  transient unit exits before readiness, the CLI points to its user journal
+  (`journalctl --user -u UNIT -n 50 --no-pager`) for the application error.
 - Linux systemd user services are the first driver; macOS/other platforms have
   no host-service driver yet. Existing terminal and Compose features are unchanged.
 

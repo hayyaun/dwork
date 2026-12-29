@@ -21,6 +21,19 @@
         "api.dev"
       ]
     },
+    "display": {
+      "description": "Optional presentation metadata for workspace frontends; never changes lifecycle behavior.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "^(?![~/])(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\:\\x00-\\x1f\\x7f]+\\.(?:[Pp][Nn][Gg]|[Ss][Vv][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp])(?![\\s\\S])",
+          "description": "Project-relative path to a local PNG, static self-contained SVG, JPEG, or WebP icon (up to 1 MiB); missing or unsafe icons are omitted from status.",
+          "examples": ["assets/logo.svg", "public/icon.png"]
+        }
+      }
+    },
     "confirm": {
       "description": "Ask before applying a single-workspace activation plan. Registration, group, task, browser, and shutdown confirmations are separate.",
       "type": "boolean",

@@ -1,4 +1,4 @@
-"""Versioned, read-only snapshots for companion clients; no presentation parsing."""
+"""Versioned, read-only snapshots for companion clients and display metadata."""
 
 from copy import deepcopy
 from pathlib import Path
@@ -151,10 +151,14 @@ def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
         host_services = [
             row for member in entry["members"] for row in dwork_host.status_rows(member)
         ]
+        display = (
+            dwork_config.workspace_display(Path(entry["path"])) if directory_available else None
+        )
         rows.append(
             {
                 "name": entry["name"],
                 "path": entry["path"],
+                **({"display": display} if display else {}),
                 "status": state,
                 "directory_available": directory_available,
                 "target": entry["target"],

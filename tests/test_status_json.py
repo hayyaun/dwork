@@ -92,6 +92,54 @@ class StatusJsonTests(unittest.TestCase):
         ):
             self.assertNotIn(secret, json.dumps(data))
 
+    def test_display_metadata_is_live_optional_safe_and_not_persisted(self):
+        icon = self.root / "logo.svg"
+        config = self.root / "dwork.yml"
+        entry = dwork_registry.registration(
+            self.root, [], [Workspace("host", self.root, {}, enabled=False)], None, "host"
+        )
+        before = deepcopy(entry)
+
+        def observed():
+            with patch.object(dwork_tasks, "running", return_value=[]):
+                result = dwork_status.snapshot([entry], scope="registered")
+            self.assertEqual(entry, before)
+            Draft7Validator(
+                json.loads(
+                    (Path(__file__).resolve().parents[1] / "schemas/status.schema.json").read_text()
+                )
+            ).validate(result)
+            return result["workspaces"][0]
+
+        self.assertNotIn("display", observed())
+        config.write_text("version: 1\ncompose: {enabled: false}\ndisplay: {icon: logo.svg}\n")
+        self.assertNotIn("display", observed())
+        icon.write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#gradient)"/></svg>'
+        )
+        self.assertEqual(observed()["display"], {"icon": str(icon.resolve())})
+        for unsafe in (
+            "<svg><script>alert(1)</script></svg>",
+            '<svg><image href="https://example.com/p.png"/></svg>',
+            '<svg><path fill="url(file:///tmp/private.svg)"/></svg>',
+            '<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg>&x;</svg>',
+            '<svg><use href="../private.svg#id"/></svg>',
+        ):
+            icon.write_text(unsafe)
+            self.assertNotIn("display", observed())
+        icon.write_text("x" * (dwork_config.MAX_ICON_BYTES + 1))
+        self.assertNotIn("display", observed())
+        icon.unlink()
+        outside = self.root.parent / (self.root.name + "-outside.svg")
+        outside.write_text("<svg/>")
+        self.addCleanup(outside.unlink)
+        icon.symlink_to(outside)
+        self.assertNotIn("display", observed())
+        icon.unlink()
+        config.write_text("version: 1\ncompose: {enabled: false}\ndisplay: {icon: missing.png}\n")
+        self.assertFalse(dwork_config.load_workspace(self.root).enabled)
+        self.assertNotIn("display", observed())
+
     def test_host_only_status_avoids_docker_and_does_not_create_state(self):
         entry = dwork_registry.registration(
             self.root, [], [Workspace("host", self.root, {}, enabled=False)], None, "host"

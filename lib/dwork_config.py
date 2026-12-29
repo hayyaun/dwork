@@ -5,6 +5,8 @@ from dataclasses import replace
 from pathlib import Path
 import os
 import stat
+import re
+import xml.etree.ElementTree as ET
 import sys
 
 from dwork_common import BrowserTask, DworkError, TerminalTask, Workspace
@@ -14,6 +16,7 @@ from dwork_config_parse import (
     decode_config,
     lock_value as lock_value,
     parse_config,
+    parse_display_icon,
 )
 import dwork_docker
 
@@ -141,6 +144,128 @@ def compose_environment(values):
 
 def read_config(path):
     return decode_config(path.read_text())
+
+
+MAX_ICON_BYTES = 1024 * 1024
+SVG_NS = "{http://www.w3.org/2000/svg}"
+SVG_TAGS = {
+    "svg",
+    "g",
+    "path",
+    "rect",
+    "circle",
+    "ellipse",
+    "line",
+    "polyline",
+    "polygon",
+    "defs",
+    "linearGradient",
+    "radialGradient",
+    "stop",
+    "clipPath",
+    "mask",
+    "title",
+    "desc",
+    "symbol",
+    "use",
+    "pattern",
+    "filter",
+    "feBlend",
+    "feColorMatrix",
+    "feComposite",
+    "feFlood",
+    "feGaussianBlur",
+    "feMerge",
+    "feMergeNode",
+    "feOffset",
+}
+SVG_LOCAL_URL = re.compile(r"url\(\s*['\"]?#[A-Za-z0-9_.:-]+['\"]?\s*\)", re.IGNORECASE)
+
+
+def _safe_svg(data: bytes) -> bool:
+    # The compositor receives a path, not an arbitrary document. Permit only
+    # static, self-contained graphics, with no external resources or scripts.
+    upper = data.upper()
+    if any(token in upper for token in (b"<!DOCTYPE", b"<!ENTITY", b"<?XML-STYLESHEET")):
+        return False
+    try:
+        root = ET.fromstring(data)
+    except (ET.ParseError, ValueError):
+        return False
+    if root.tag not in ("svg", SVG_NS + "svg"):
+        return False
+    for node in root.iter():
+        if node.tag.removeprefix(SVG_NS) not in SVG_TAGS:
+            return False
+        for key, value in node.attrib.items():
+            name = key.rsplit("}", 1)[-1].lower()
+            if (
+                name == "base"
+                or name.startswith("on")
+                or (name == "href" and not re.fullmatch(r"#[A-Za-z0-9_.:-]+", value))
+            ):
+                return False
+            rest = SVG_LOCAL_URL.sub("", value).lower()
+            if any(
+                token in rest
+                for token in (
+                    "url(",
+                    "@import",
+                    "javascript:",
+                    "data:",
+                    "file:",
+                    "http:",
+                    "https:",
+                    "\\",
+                )
+            ):
+                return False
+    return True
+
+
+def _valid_icon(path: Path) -> bool:
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode) or not 0 < metadata.st_size <= MAX_ICON_BYTES:
+                return False
+            data = stream.read(MAX_ICON_BYTES + 1)
+    except OSError:
+        return False
+    if len(data) > MAX_ICON_BYTES:
+        return False
+    suffix = path.suffix.lower()
+    if suffix == ".svg":
+        return _safe_svg(data)
+    if suffix == ".png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if suffix in (".jpg", ".jpeg"):
+        return data.startswith(b"\xff\xd8\xff")
+    if suffix == ".webp":
+        return data.startswith(b"RIFF") and data[8:12] == b"WEBP"
+    return False
+
+
+def workspace_display(directory: Path) -> dict[str, str] | None:
+    """Best-effort read-only presentation data. Missing icons never block workloads."""
+    try:
+        root = directory.resolve(strict=True)
+        config_path = (root / "dwork.yml").resolve(strict=True)
+        if not config_path.is_relative_to(root) or not config_path.is_file():
+            return None
+        cfg = read_config(config_path)
+        if type(cfg.get("version")) is not int or cfg["version"] != 1:
+            return None
+        icon = parse_display_icon(cfg)
+        if icon is None:
+            return None
+        path = (root / icon).resolve(strict=True)
+        if not path.is_relative_to(root) or not _valid_icon(path):
+            return None
+        return {"icon": str(path)}
+    except (DworkError, OSError, RuntimeError, ValueError, TypeError):
+        return None
 
 
 def load_workspace(directory, options=(), *, compose_directory=None):

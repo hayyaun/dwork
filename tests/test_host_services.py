@@ -191,6 +191,15 @@ class HostDriverTests(unittest.TestCase):
             self.assertFalse(dwork_host.ensure_ready(service))
             self.assertEqual(http.call_count, 2)
 
+    def test_collected_service_failure_points_to_user_journal(self):
+        with (
+            patch.object(dwork_host, "driver", return_value=self.driver),
+            patch.object(self.driver, "start", return_value=True),
+            patch.object(self.driver, "inspect", return_value=dwork_host.ServiceState("missing")),
+        ):
+            with self.assertRaisesRegex(DworkError, r"journalctl --user -u api.service"):
+                dwork_host.ensure_ready(self.service)
+
 
 class HostOwnershipTests(unittest.TestCase):
     def test_registry_version_ownership_reverse_shutdown_and_live_locks(self):

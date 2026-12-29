@@ -77,6 +77,29 @@ class SchemaTests(unittest.TestCase):
         self.assertIsNone(workspace.registration_name)
         self.assertEqual(workspace.name, "demo")
 
+    def test_optional_display_icon_schema_matches_parser(self):
+        base = {"version": 1, "compose": {"enabled": False}}
+        for display in ({}, {"icon": "assets/logo.svg"}, {"icon": "my logo.PNG"}):
+            with self.subTest(display=display):
+                self.check_config({**base, "display": display}, True)
+        for display in (
+            None,
+            [],
+            {"foo": "icon.png"},
+            {"icon": None},
+            {"icon": 2},
+            {"icon": "/tmp/private.png"},
+            {"icon": "../other.png"},
+            {"icon": "assets/../other.png"},
+            {"icon": "https://example.com/a.png"},
+            {"icon": "~/icon.png"},
+            {"icon": "assets\\logo.png"},
+            {"icon": "assets/logo.gif"},
+            {"icon": "assets/logo.png\n"},
+        ):
+            with self.subTest(display=display):
+                self.check_config({**base, "display": display}, False)
+
     def test_schema_is_valid_and_has_no_remote_references(self):
         Draft7Validator.check_schema(SCHEMA)
 
