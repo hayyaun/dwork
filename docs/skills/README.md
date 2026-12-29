@@ -5,8 +5,8 @@
 
 Install the **dwork** skill so your coding agent can inspect your project's
 Compose services and development commands, then create or update `dwork.yml`
-with terminal/background tasks and optional browser pages that wait for HTTP
-readiness. It accounts for macOS Apple Terminal, Linux desktops, and WSL's
+with terminal/background tasks, explicitly registered Linux user systemd host
+services, and optional browser pages that wait for HTTP readiness. It accounts for macOS Apple Terminal, Linux desktops, and WSL's
 Windows terminal/browser routing.
 
 When writing new browser entries, the skill explicitly uses `wait_for: false`
@@ -15,6 +15,10 @@ independent: it can configure a custom browser, and uses `confirm: false` for
 browser or terminal entries only when you ask to skip those prompts.
 The skill includes configuration rules and examples; your agent does not need
 to work inside the dwork source repository or download its docs on each use.
+
+For a host service, verify the actual unit, project-local working directory,
+readiness, and non-secret environment before adopting it. Register explicitly;
+never infer consent to stop existing services from a generated YAML file.
 
 Installing the skill and installing the `dwork` command are separate steps.
 Install the command using the [normal installation](../installation/README.md)

@@ -57,6 +57,14 @@
         }
       }
     },
+    "host_services": {
+      "type": "array",
+      "description": "Explicit project-owned user services, started or reused after container readiness and stopped in reverse dependency order.",
+      "default": [],
+      "items": {
+        "$ref": "#/definitions/hostService"
+      }
+    },
     "terminals": {
       "description": "Tracked host commands to launch after outgoing workspace shutdown, container startup, and all terminal health gates. Switching away or dwork down stops eligible commands. Each activation launches them again.",
       "type": "array",
@@ -112,6 +120,80 @@
       "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^/?#@\\\\\\s]+([/?#][^\\\\\\s]*)?$",
       "not": {"pattern": "[^\u0021-\u007e]|\\\\"},
       "examples": ["http://localhost:3000", "https://localhost:8443/health"]
+    },
+    "hostService": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "driver",
+        "unit"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "driver": {
+          "const": "systemd-user"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@:-]*\\.service$"
+        },
+        "cwd": {
+          "$ref": "#/definitions/nonemptyString"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/nonemptyString"
+          }
+        },
+        "environment": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+          "additionalProperties": {"type": "string"},
+          "description": "Non-secret environment overrides for transient command creation only."
+        },
+        "wait_for": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "containers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/nonemptyString"
+              }
+            },
+            "services": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/nonemptyString"
+              }
+            },
+            "timeout": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600,
+              "default": 180
+            }
+          }
+        },
+        "healthcheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "http": {
+              "$ref": "#/definitions/httpUrl",
+              "description": "Localhost or literal loopback IP URL (no redirects, credentials or fragment); requires HTTP 2xx."
+            }
+          }
+        }
+      }
     },
     "terminal": {
       "type": "object",

@@ -25,9 +25,9 @@ Public Homebrew tap, PyPI, AUR, and apt repository publication remain pending.
 ## Release preparation
 
 CLI **0.7.0** introduces optional frontend confirmations, read-only JSON scanning,
-selected registration, container metrics, and native Kitty support. Companion
-**0.2.3** extends the native dependency range to `dwork-cli>=0.4.0,<0.8` without
-changing its runtime behavior. The [Shipyard integration](https://github.com/hayyaun/shipyard)
+selected registration, container metrics, native Kitty support, and explicit Linux
+user systemd Host Services with dependency/readiness and reverse shutdown. Companion
+**0.2.3** extends the native dependency range to `dwork-cli>=0.4.0,<0.8` and shows additive host-service state in its workspace summaries. The [Shipyard integration](https://github.com/hayyaun/shipyard)
 is a separate optional frontend. Published download instructions remain pinned
 to verified assets until the new release is validated.
 

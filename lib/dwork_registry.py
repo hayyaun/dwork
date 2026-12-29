@@ -12,6 +12,7 @@ from dwork_common import (
 )
 import dwork_config
 import dwork_docker
+import dwork_host
 from dwork_registry_store import (
     read_groups as read_groups,
     read_registry as read_registry,
@@ -43,6 +44,15 @@ def registration(directory, options, workspaces, target, name, direct=False):
                 "enabled": w.enabled,
                 "services": w.selected,
                 "locked": w.locked,
+                **(
+                    {
+                        "host_services": [
+                            dwork_host.ownership(service) for service in w.host_services
+                        ]
+                    }
+                    if w.host_services
+                    else {}
+                ),
             }
             for w in workspaces
         ],
@@ -155,7 +165,7 @@ def confirm_registration(entry):
         )
     else:
         print(
-            "Future switches may stop its unlocked managed containers and tracked commands. Unregistered projects stay running."
+            "Future switches may stop its unlocked managed containers, tracked commands, and registered host services. Unregistered projects stay running."
         )
     try:
         return input("Register and switch? (y/N) ").strip().lower() == "y"
@@ -211,6 +221,13 @@ def list_registrations(entries):
             running = sum(c["State"]["Status"] in ("running", "restarting") for c in selected)
             state = str(running) + "/" + str(len(selected)) + " containers running"
             style = "start" if running else "stop"
+        host_rows = [row for member in entry["members"] for row in dwork_host.status_rows(member)]
+        if host_rows:
+            count = sum(row["state"] in ("active", "reloading", "activating") for row in host_rows)
+            unavailable = sum(row["state"] == "unavailable" for row in host_rows)
+            state += f"; {count}/{len(host_rows)} host services active"
+            if unavailable:
+                state += f" ({unavailable} unavailable)"
         protected = [m["project"] for m in entry["members"] if m.get("locked", False)]
         locked = (
             "yes"

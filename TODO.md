@@ -118,6 +118,17 @@
 - [x] Make native startup enable/status/disable and the tray menu checkbox easy to discover, document an optional manual Windows Startup-folder shortcut with explicit WSL arguments/UNC caveats, and explain that install.sh treats installation and startup as separate choices.
 - [ ] Consider app-managed opt-in Windows login startup after native tray/terminal verification, with explicit target preferences and protected ownership of startup entries. Manual OS shortcut setup is documented; no Windows autostart API was added.
 
+## Host services
+
+- [x] Add an extensible driver boundary, explicit project-owned systemd user units,
+  transient recreation, stable dependency/HTTP gates, reverse shutdown, protection,
+  duplicate ownership checks, and read-only status. Isolated real user-service
+  smoke verified start/reuse/stop/recreate. Registry v3 protects older CLI builds.
+- [ ] Verify a mixed Docker and systemd workspace end-to-end in a real project;
+  use explicit configuration and registration, with no production service changes.
+- [ ] Evaluate other drivers (such as launchd) separately; do not broaden control
+  to system services or arbitrary host processes.
+
 ## Packaging publication
 
 - [x] Publish [0.6.1](https://github.com/hayyaun/dwork/releases/tag/v0.6.1) with

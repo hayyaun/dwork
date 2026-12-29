@@ -2,8 +2,11 @@
 
 from dataclasses import dataclass
 import math
+import re
+from urllib.parse import urlsplit
+from ipaddress import ip_address
 
-from dwork_common import DworkError, LAUNCHERS, validate_workspace_name
+from dwork_common import DworkError, HostService, LAUNCHERS, validate_workspace_name
 import dwork_browser_launch
 
 
@@ -48,6 +51,7 @@ class WorkspaceConfig:
     terminals: tuple[TerminalConfig, ...]
     browsers: tuple[BrowserConfig, ...]
     name: str | None = None
+    host_services: tuple[HostService, ...] = ()
 
 
 def lock_value(config):
@@ -105,7 +109,16 @@ def decode_config(text):
         raise DworkError("Invalid dwork.yml" + location + "; nothing changed.")
     return mapping(
         config,
-        ("version", "name", "locked", "confirm", "compose", "terminals", "browsers"),
+        (
+            "version",
+            "name",
+            "locked",
+            "confirm",
+            "compose",
+            "terminals",
+            "browsers",
+            "host_services",
+        ),
         "dwork.yml",
     )
 
@@ -117,11 +130,129 @@ def timeout_value(value, where):
     return value
 
 
+def ordered_host_services(services):
+    """Stable dependency ordering; reject missing/self/cyclic references."""
+    names = {service.name: service for service in services}
+    if len(names) != len(services) or len({(s.driver, s.unit) for s in services}) != len(services):
+        raise DworkError("host_services names and driver/unit pairs must be unique.")
+    pending, ready = list(services), []
+    while pending:
+        done = {service.name for service in ready}
+        eligible = next((s for s in pending if set(s.dependencies) <= done), None)
+        if eligible is None:
+            raise DworkError("host_services contains an unknown or cyclic dependency.")
+        pending.remove(eligible)
+        ready.append(eligible)
+    return tuple(ready)
+
+
+def parse_host_services(raw):
+    if not isinstance(raw, list):
+        raise DworkError("host_services must be a list.")
+    services = []
+    for index, value in enumerate(raw):
+        where = f"host_services[{index}]"
+        row = mapping(
+            value,
+            ("name", "driver", "unit", "cwd", "command", "environment", "wait_for", "healthcheck"),
+            where,
+        )
+        name, driver, unit, cwd = (
+            row.get("name"),
+            row.get("driver"),
+            row.get("unit"),
+            row.get("cwd", "."),
+        )
+        if not isinstance(name, str):
+            raise DworkError(where + ".name is required.")
+        validate_workspace_name(name)
+        if driver != "systemd-user":
+            raise DworkError(where + ".driver must be systemd-user.")
+        if not isinstance(unit, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.@:-]*\.service", unit
+        ):
+            raise DworkError(
+                where + ".unit must be an exact systemd .service name (no glob or options)."
+            )
+        if not isinstance(cwd, str) or not cwd or any(c in cwd for c in "\0\r\n"):
+            raise DworkError(where + ".cwd must be a nonempty directory path.")
+        command = tuple(strings(row["command"], where + ".command")) if "command" in row else ()
+        if any(any(c in arg for c in "\r\n") for arg in command):
+            raise DworkError(where + ".command cannot contain newlines.")
+        environment = row.get("environment", {})
+        if not isinstance(environment, dict) or any(
+            not isinstance(key, str)
+            or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
+            or not isinstance(value, str)
+            or any(c in value for c in "\0\r\n")
+            for key, value in environment.items()
+        ):
+            raise DworkError(
+                where
+                + ".environment must map environment names to string values; quote numbers and booleans."
+            )
+        if environment and not command:
+            raise DworkError(where + ".environment requires command for a transient service.")
+        wait = mapping(
+            row.get("wait_for", {}), ("containers", "services", "timeout"), where + ".wait_for"
+        )
+        containers = (
+            tuple(strings(wait["containers"], where + ".wait_for.containers"))
+            if "containers" in wait
+            else ()
+        )
+        dependencies = (
+            tuple(strings(wait["services"], where + ".wait_for.services"))
+            if "services" in wait
+            else ()
+        )
+        health = mapping(row.get("healthcheck", {}), ("http",), where + ".healthcheck")
+        health_url = None
+        if "http" in health:
+            health_url = dwork_browser_launch.validate_url(
+                health["http"], where + ".healthcheck.http"
+            )
+            parsed = urlsplit(health_url)
+            try:
+                loopback = ip_address(parsed.hostname or "").is_loopback
+            except ValueError:
+                loopback = parsed.hostname == "localhost"
+            if not loopback or parsed.fragment:
+                raise DworkError(
+                    where
+                    + ".healthcheck.http requires localhost or a literal loopback IP and no fragment."
+                )
+        services.append(
+            HostService(
+                name,
+                driver,
+                unit,
+                cwd,
+                command,
+                containers,
+                dependencies,
+                health_url,
+                timeout_value(wait.get("timeout", 180), where + ".wait_for.timeout"),
+                tuple(sorted(environment.items())),
+            )
+        )
+    return ordered_host_services(services)
+
+
 def parse_config(cfg) -> WorkspaceConfig:
     """Validate YAML values; paths and Compose references are resolved separately."""
     cfg = mapping(
         cfg,
-        ("version", "name", "locked", "confirm", "compose", "terminals", "browsers"),
+        (
+            "version",
+            "name",
+            "locked",
+            "confirm",
+            "compose",
+            "terminals",
+            "browsers",
+            "host_services",
+        ),
         "dwork.yml",
     )
     if type(cfg.get("version")) is not int or cfg["version"] != 1:
@@ -213,4 +344,5 @@ def parse_config(cfg) -> WorkspaceConfig:
         tuple(terminals),
         tuple(browsers),
         name,
+        parse_host_services(cfg.get("host_services", [])),
     )

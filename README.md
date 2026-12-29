@@ -23,7 +23,7 @@ projects stay running. Use `dwork scan` to find and remember existing projects;
 see [getting started](#get-started).
 
 The 0.7.0 CLI adds an optional frontend protocol, read-only scan results, container
-resource metrics, and Kitty support. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
+resource metrics, Kitty support, and explicit Linux user systemd Host Services. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
 is an example of a separate graphical frontend; no GUI is required to use dwork.
 
 ## Install
@@ -138,6 +138,12 @@ Missing containers or failed health checks block dependent tasks.
 
 [Copy a full-stack, Compose-only, or host-only example](examples/README.md) ·
 [Configuration reference](docs/configuration/README.md)
+
+For long-running Linux services, use [`host_services`](docs/configuration/README.md#host_services)
+to manage exact project-owned user systemd units instead of relaunching terminal
+commands. Reuse an active unit, wait for Docker or host-service readiness, and stop
+registered units in reverse dependency order. A declared command can recreate a
+missing transient unit. No system units or unrelated services are managed.
 
 ## Let your coding agent set it up
 

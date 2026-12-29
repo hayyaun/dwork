@@ -148,6 +148,81 @@ and Compose-reference checks; use `dwork doctor` for environment prerequisites.
 Editor association uses the documented
 [YAML language server schema settings and modelines](https://github.com/redhat-developer/yaml-language-server#readme).
 
+## host_services
+
+Optional Linux `systemd-user` driver. Choose host services **instead of** terminal
+commands for long-running processes managed by a user service manager. For example:
+
+```yaml
+version: 1
+compose:
+  services: [postgres]
+
+host_services:
+  - name: api
+    driver: systemd-user
+    unit: my-app-api.service
+    cwd: backend
+    command: [make, run]
+    wait_for:
+      containers: [postgres]
+      timeout: 180
+    healthcheck:
+      http: http://127.0.0.1:8080/health/ready
+  - name: web
+    driver: systemd-user
+    unit: my-app-web.service
+    cwd: frontend
+    command: [npm, run, dev]
+    wait_for:
+      services: [api]
+      timeout: 180
+    healthcheck:
+      http: http://127.0.0.1:3000/
+```
+
+- `name` is a unique service alias within this workspace; `unit` is an exact
+  `.service` name, not a pattern, option, or system unit. `cwd` defaults to `.`;
+  it must resolve inside the workspace. A loaded unit must have the same exact
+  unit identity and working directory. Conflicting registrations are rejected.
+- `command` is optional argv, not shell text. For an existing loaded unit, Dwork
+  uses `systemctl --user start` or reuses it without restarting. For a missing unit,
+  a command lets Dwork create a named transient service via `systemd-run --user`
+  (systemd 254+); without it, Dwork cannot start an absent unit. Executables are
+  resolved before launch. Dwork does not install, enable, rewrite, restart, or
+  elevate systemd units. Optional `environment` is a string-to-string map for
+  a transient command; it never replaces environment in an existing unit.
+  Keep secrets in a trusted, project-owned launcher or environment file rather
+  than committed YAML (native systemd-run arguments can be locally visible).
+  Overrides are not stored in the workspace registry or
+  exposed in status JSON. The user manager's environment and unit-level dependency
+  semantics still apply; prepare project prerequisites independently.
+- `wait_for.containers` names selected Compose services with existing containers
+  and Docker health checks. `wait_for.services` names other host-service aliases
+  in the same workspace. Unknown/cyclic dependencies are rejected. The container
+  gates precede host-service startup; each dependency must be ready before its
+  dependent, and all host services precede terminal and browser launches.
+- `healthcheck.http` is optional direct HTTP(S) GET to a localhost or literal loopback IP,
+  accepting 2xx only, without proxies, redirects, body downloads, or credentials.
+  Without HTTP, the native unit active state is readiness. `wait_for.timeout`
+  defaults to 180 seconds (positive, at most 3600).
+- An explicit `dwork register NAME` or `dwork scan --add PATH` is required to
+  adopt these exact units. Bulk scan merely reports host-service candidates; it
+  does not silently register them. First-time activation retains the registration
+  consent prompt. Adding host-service ownership to an existing registration
+  requires reviewing and explicitly re-registering it. Only registered, unlocked,
+  non-kept units are eligible to stop; dependents stop first, before containers.
+  A different unit invocation after confirmation blocks that stop. Forgetting a
+  workspace does not stop or remove its units. Existing units may be reused even
+  when started manually; registration makes their shutdown eligibility explicit.
+- The registry uses version 3 while host-service ownership exists, storing only
+  name, driver, unit and resolved cwd. Older CLI builds reject this registry
+  before mutation; update the CLI before adopting it. A status observation is
+  native service state, not a guarantee of application readiness. HTTP readiness
+  is checked during activation rather than slowing down the read-only list.
+- Linux systemd user services are the first driver; macOS/other platforms have
+  no host-service driver yet. Existing terminal and Compose features are unchanged.
+
 ## version
 
 `version: 1` is required.

@@ -1,6 +1,6 @@
 ---
 name: dwork
-description: Create, review, or update dwork.yml and manage requested personal dwork workspace groups. Use for existing Compose services, terminal or background commands, browser readiness, workspace configuration, or group troubleshooting.
+description: Create, review, or update dwork.yml and manage requested personal dwork workspace groups. Use for existing Compose services, explicit user systemd host services, terminal/background commands, browser readiness, workspace configuration, or group troubleshooting.
 ---
 
 # Configure a dwork workspace
@@ -8,12 +8,12 @@ description: Create, review, or update dwork.yml and manage requested personal d
 Help the user configure **their project**, not the dwork source repository.
 dwork resumes existing Compose containers, stops other registered workspaces on
 the same Docker target unless excluded, checks health prerequisites, and opens
-host commands in terminals or the background, then opens configured browser URLs
+project-owned host services or commands in terminals/the background, then opens configured browser URLs
 with optional HTTP readiness. Unregistered projects stay running. Host commands are
 tracked for shutdown. Switches and `dwork down` share the same shutdown rules:
-stop eligible registered host commands before containers, excluding the selected
+stop eligible registered host commands and user services before containers, excluding the selected
 registrations and all their discovered child members during a switch. Destination startup
-begins after shutdown succeeds. Locks and `DWORK_KEEP_PROJECTS` protect both.
+begins after shutdown succeeds. Locks and `DWORK_KEEP_PROJECTS` protect managed containers, tracked commands, and registered host services.
 It never creates, rebuilds, recreates, or removes containers.
 
 ## Discover the project's setup
@@ -47,11 +47,22 @@ Check the installed package version or source tag before using them with an
 older installation; updating the skill alone does not update dwork.
 Stopping outgoing tracked commands during switches is available in 0.4.0+;
 verify the installed runtime includes this behavior before promising it.
+CLI 0.7.0 source adds optional `host_services` for explicit Linux user systemd
+units: resolve safe project-local cwd, reuse active units, optionally recreate
+named transient units, wait for container and service dependencies, and stop in
+reverse order. Review `dwork doctor` and the dry-run; explicit registration is
+required and may upgrade the registry to version 3. For systemd services, use an existing exact unit and its actual workspace cwd;
+optional `command` and non-secret `environment` recreate a missing transient unit.
+Keep app-specific preparation in a project-owned launcher; do not copy private environment
+values or ephemeral paths into a shared config. Read [Host services](references/configuration.md#host-services-070-source)
+for dependency and health semantics. Never silently adopt a unit,
+install/enable system units, or supply unrequested commands. Bulk scans skip host
+service registration; use exact `scan --add PATH` only after user selection.
 CLI 0.5.0+ adds positional `scan PATH...`, start-only `up NAME...`, and selected
 `down NAME...`. Check the installed command's help before using them;
 published v0.4.1 packages lack these additions. See the bundled
 reference for their scope and unchanged confirmation/ownership rules.
-Scanning registers valid `dwork.yml` workspaces first, then offers Compose-only
+Scanning registers valid `dwork.yml` workspaces first (except explicit host-service candidates), then offers Compose-only
 projects (including those with `compose.yml`) for selection; it never starts or
 stops workloads. Current source provides `scan PATH... --json` for
 read-only discovery and `scan --add PATH` to register exactly one explicitly
@@ -293,7 +304,8 @@ protected. Version-1 `list --json`/`status --json` are read-only observations, n
 approval or ownership tokens. Old published 0.3.0 builds lack these new interfaces;
 check runtime support instead of scraping tables or bypassing checks.
 Current source optionally returns container-only CPU/RAM via `list --json --metrics`;
-this is not host-task usage and unavailable metrics are not zero. Frontends must
+this excludes host-task and host-service usage, and unavailable metrics are not zero.
+Optional `host_services` JSON rows report native state, not HTTP readiness. Frontends must
 present each matching live consent request to the user; never pre-answer the
 private `DWORK_FRONTEND_DIR` reply protocol or treat status as consent.
 

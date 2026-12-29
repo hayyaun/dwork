@@ -47,6 +47,13 @@ old published 0.3.0 builds do not contain this new interface.
   PID is signalled. Controller credentials, socket paths, command argv, saved Compose
   environment, and CLI options are not exported.
 
+- Rows with registered or resolved host-service descriptors include optional
+  `host_services`: a list of name, driver, exact unit, and native `state` fields.
+  States include active, reloading, activating, deactivating, inactive, failed,
+  missing, and unavailable. No service command, environment, cwd, or HTTP URL is
+  exported. Native active does not mean HTTP readiness; activation checks the
+  configured health endpoint. Container metrics still exclude host-service usage.
+
 Status is a point-in-time observation, not a cached permission or application-ready
 signal. The mutating CLI rechecks ownership, locks, and the existing confirmations
 before executing the same operations as before. JSON adds no unattended mutation,

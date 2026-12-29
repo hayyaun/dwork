@@ -3,6 +3,7 @@ dwork (0.7.0-1) unstable; urgency=medium
   * Add read-only JSON scan, selected workspace registration, and optional container metrics.
   * Support explicit activation-plan confirmation and private frontend replies.
   * Add native Kitty terminal launching and current-tab support.
+  * Manage explicit project-owned user systemd units and transient service recreation.
 
  -- Hayyan Hami <hayyaun@users.noreply.github.com>  Tue, 29 Dec 2026 19:03:33 +0330
 

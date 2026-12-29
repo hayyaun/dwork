@@ -44,6 +44,13 @@ def workspace_items(snapshot):
                 " (" + str(containers["running"]) + "/" + str(containers["total"]) + " containers)"
             )
         status += "; " + str(tasks.get("running", 0)) + " commands"
+        host_services = row.get("host_services", [])
+        if isinstance(host_services, list) and host_services:
+            count = sum(
+                isinstance(service, dict) and service.get("state") in ("active", "reloading")
+                for service in host_services
+            )
+            status += f"; {count}/{len(host_services)} host services"
         if tasks.get("unresolved", 0):
             status += "; unresolved controllers"
         protection = [

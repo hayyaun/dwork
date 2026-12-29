@@ -9,6 +9,7 @@ from dwork_version import __version__
 import dwork_browsers
 import dwork_config
 import dwork_docker
+import dwork_host
 import dwork_groups
 import dwork_registry
 import dwork_scan
@@ -354,6 +355,12 @@ def doctor(directory, options):
     else:
         print("Docker checks skipped: Compose is disabled.")
     for workspace in workspaces:
+        for service in workspace.host_services:
+            check(
+                "Host service " + service.unit,
+                lambda service=service: dwork_host.preflight(service),
+                "Check the user systemd manager, exact unit, workspace directory and command.",
+            )
         for task in workspace.terminals:
             check(
                 "Shell, command, and terminal for " + task.title,

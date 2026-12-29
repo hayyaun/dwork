@@ -10,6 +10,7 @@ import time
 from dwork_common import DworkError, color, colored_name
 import dwork_config
 import dwork_docker
+import dwork_host
 import dwork_registry
 
 
@@ -246,6 +247,9 @@ def scan_workspaces(root, entries, preview):
                 # Each discovered directory owns its own config, even beneath another workspace.
                 with dwork_config.compose_environment({}):
                     workspace = dwork_config.load_workspace(directory)
+                    if workspace.host_services:
+                        print("Host service candidate (register explicitly): " + str(directory))
+                        continue
                     if workspace.enabled and target is None:
                         target = dwork_docker.docker_target()
                     base = (
@@ -346,6 +350,8 @@ def register_selected_directory(directory, entries):
     with dwork_config.compose_environment({}):
         workspace = dwork_config.load_workspace(directory)
         target = dwork_docker.docker_target() if workspace.enabled else None
+        for service in workspace.host_services:
+            dwork_host.preflight(service)
         base = (
             workspace.registration_name
             or re.sub(r"[^A-Za-z0-9_.-]+", "-", workspace.name).strip("-_.")

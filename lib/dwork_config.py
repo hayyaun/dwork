@@ -1,6 +1,7 @@
 """Resolve parsed configuration, Compose selection, and workspace discovery."""
 
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 import os
 import stat
@@ -209,6 +210,22 @@ def resolve_workspace(
         BrowserTask(task.url, task.wait_url, task.timeout, task.confirm, task.browser)
         for task in config.browsers
     ]
+    host_services = []
+    for host in config.host_services:
+        cwd = (directory / host.cwd).resolve()
+        if not cwd.is_dir() or not cwd.is_relative_to(directory.resolve()):
+            raise DworkError(
+                "Host service cwd must be an existing directory inside the workspace: " + host.name
+            )
+        if host.containers and (not enabled or set(host.containers) - set(services)):
+            raise DworkError(
+                "Host service dependencies must name existing Compose services: " + host.name
+            )
+        if selected is not None and set(host.containers) - set(selected):
+            raise DworkError(
+                "Host service dependencies must be included in compose.services: " + host.name
+            )
+        host_services.append(replace(host, cwd=str(cwd)))
     return Workspace(
         name,
         directory,
@@ -221,6 +238,7 @@ def resolve_workspace(
         browsers,
         confirm=config.confirm,
         registration_name=config.name,
+        host_services=tuple(host_services),
     )
 
 

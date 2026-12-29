@@ -10,6 +10,7 @@ import math
 from dwork_common import DworkError
 import dwork_config
 import dwork_docker
+import dwork_host
 import dwork_registry
 import dwork_tasks
 
@@ -147,6 +148,9 @@ def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
                 if current_target and visible
                 else None
             )
+        host_services = [
+            row for member in entry["members"] for row in dwork_host.status_rows(member)
+        ]
         rows.append(
             {
                 "name": entry["name"],
@@ -167,6 +171,7 @@ def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
                     }
                     for member in entry["members"]
                 ],
+                **({"host_services": host_services} if host_services else {}),
                 "containers": {"running": running, "total": len(selected)} if visible else None,
                 "tasks": {
                     "running": sum(belongs(record) for record in records),
@@ -212,6 +217,15 @@ def current_snapshot(directory, options):
                     "enabled": workspace.enabled,
                     "services": workspace.selected,
                     "locked": workspace.locked,
+                    **(
+                        {
+                            "host_services": [
+                                dwork_host.ownership(service) for service in workspace.host_services
+                            ]
+                        }
+                        if workspace.host_services
+                        else {}
+                    ),
                 }
             ],
         }

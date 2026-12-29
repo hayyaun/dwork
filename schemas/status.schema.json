@@ -168,6 +168,42 @@
             },
             "required": ["cpu_percent", "memory_bytes", "sampled_containers"]
           },
+          "host_services": {
+            "type": "array",
+            "description": "Optional exact registered host service unit states; no commands or URLs.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "driver": {
+                  "const": "systemd-user"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "reloading",
+                    "activating",
+                    "deactivating",
+                    "inactive",
+                    "failed",
+                    "missing",
+                    "unavailable"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "driver",
+                "unit",
+                "state"
+              ]
+            }
+          },
           "tasks": {
             "type": "object",
             "properties": {

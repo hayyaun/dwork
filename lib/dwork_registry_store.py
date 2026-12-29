@@ -22,11 +22,12 @@ def registry_path():
 def _validate_document(data):
     if (
         type(data["version"]) is not int
-        or data["version"] not in (1, 2)
+        or data["version"] not in (1, 2, 3)
         or not isinstance(data["workspaces"], list)
     ):
         raise ValueError()
-    names, paths = set(), set()
+    names, paths, units = set(), set(), set()
+    has_host_services = False
     for entry in data["workspaces"]:
         if "direct" in entry and type(entry["direct"]) is not bool:
             raise ValueError()
@@ -77,10 +78,35 @@ def _validate_document(data):
                 )
             ):
                 raise ValueError()
+            hosts = member.get("host_services", [])
+            if not isinstance(hosts, list):
+                raise ValueError()
+            host_names = set()
+            for host in hosts:
+                if (
+                    not isinstance(host, dict)
+                    or set(host) != {"name", "driver", "unit", "cwd"}
+                    or not isinstance(host["name"], str)
+                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", host["name"])
+                    or host["name"] in host_names
+                    or host["driver"] != "systemd-user"
+                    or not isinstance(host["unit"], str)
+                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.@:-]*\.service", host["unit"])
+                    or not isinstance(host["cwd"], str)
+                    or not Path(host["cwd"]).is_absolute()
+                    or not Path(host["cwd"]).is_relative_to(Path(member["directory"]))
+                    or (host["driver"], host["unit"]) in units
+                ):
+                    raise ValueError()
+                units.add((host["driver"], host["unit"]))
+                host_names.add(host["name"])
+                has_host_services = True
         if (target is not None) != any(m["enabled"] for m in entry["members"]):
             raise ValueError()
         names.add(entry["name"])
         paths.add(entry["path"])
+    if has_host_services != (data["version"] == 3):
+        raise ValueError()
     groups = data.get("groups", {})
     if (data["version"] == 1 and "groups" in data) or (
         data["version"] == 2 and ("groups" not in data or not groups)
@@ -189,6 +215,8 @@ def save_registry(entries, *, groups=None):
     else:
         data.pop("groups", None)
         data["version"] = 1
+    if any(m.get("host_services") for e in entries for m in e["members"]):
+        data["version"] = 3
     data["workspaces"] = deepcopy(entries)
     try:
         _validate_document(data)

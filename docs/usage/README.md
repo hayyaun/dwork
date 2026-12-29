@@ -174,6 +174,17 @@ Use `--dry-run` before or after the names to preview. They make no Docker calls
 and work even when a workspace directory is missing. `ls` shows `temporary` in
 the lock column. See [temporary locks](../workspaces/README.md#temporary-locks).
 
+### Manage project-owned host services
+
+On Linux, configure [`host_services`](../configuration/README.md#host_services)
+for long-running `systemd --user` services. Review `dwork doctor` and
+`dwork register NAME`; `dwork up NAME --dry-run` shows the exact units, health
+requirements, and existing status. `up NAME` starts/reuses only that workspace;
+`switch NAME` can also stop other eligible registered workspaces. `down NAME`
+previews and confirms reverse-order service stops before its managed containers.
+`list --json` exposes optional host service states; it never starts units or
+waits for health. Existing containers are still never created by Dwork.
+
 ### Reusable named groups
 
 CLI 0.6.0+ can save a flat personal selection of registered

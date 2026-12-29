@@ -6,7 +6,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Mapping, Sequence, TypedDict
 
-from dwork_common import BrowserTask, DworkError, TerminalTask, Workspace
+from dwork_common import BrowserTask, DworkError, HostService, TerminalTask, Workspace
+from dwork_host import ServiceState
 from dwork_launch import BrowserLaunch, TerminalLaunch
 
 
@@ -62,6 +63,17 @@ class WaitHealthy:
 
 
 @dataclass(frozen=True)
+class StartHostService:
+    service: HostService
+
+
+@dataclass(frozen=True)
+class StopHostService:
+    service: HostService
+    state: ServiceState
+
+
+@dataclass(frozen=True)
 class LaunchTerminal:
     task: TerminalTask
     launch: TerminalLaunch | None = None
@@ -73,7 +85,16 @@ class OpenBrowser:
     launch: BrowserLaunch | None = None
 
 
-Action = StopTask | StopContainers | StartContainer | WaitHealthy | LaunchTerminal | OpenBrowser
+Action = (
+    StopTask
+    | StopContainers
+    | StartContainer
+    | WaitHealthy
+    | StartHostService
+    | StopHostService
+    | LaunchTerminal
+    | OpenBrowser
+)
 
 
 @dataclass
@@ -81,10 +102,12 @@ class ShutdownPlan:
     containers: list[ContainerSnapshot]
     tasks: list[TaskRecord]
     protected_tasks: list[tuple[TaskRecord, str]]
+    host_services: list[StopHostService] = field(default_factory=list)
 
 
 def shutdown_actions(plan: ShutdownPlan) -> tuple[Action, ...]:
     actions: list[Action] = [StopTask(deepcopy(record)) for record in plan.tasks]
+    actions.extend(plan.host_services)
     if plan.containers:
         actions.append(
             StopContainers(tuple(ContainerRef.from_snapshot(item) for item in plan.containers))
@@ -103,6 +126,7 @@ class ActivationPlan:
     terminals: tuple[LaunchTerminal, ...]
     browsers: tuple[OpenBrowser, ...]
     warnings: tuple[str, ...]
+    host_services: tuple[StartHostService, ...] = ()
 
     @property
     def actions(self) -> tuple[Action, ...]:
@@ -110,6 +134,7 @@ class ActivationPlan:
             *shutdown_actions(self.shutdown),
             *self.starts,
             *self.gates,
+            *self.host_services,
             *self.terminals,
             *self.browsers,
         )
@@ -210,6 +235,7 @@ def build_activation_plan(
     gates: list[WaitHealthy] = []
     terminals: list[LaunchTerminal] = []
     browsers: list[OpenBrowser] = []
+    host_services: list[StartHostService] = []
     for workspace in workspaces:
         browsers.extend(OpenBrowser(browser) for browser in workspace.browsers)
         for service in workspace.services:
@@ -221,6 +247,25 @@ def build_activation_plan(
                     + service
                     + " has no container; create it manually if needed (it may be profile-specific)."
                 )
+        for host in workspace.host_services:
+            host_ids: list[str] = []
+            for service in host.containers:
+                matches = service_containers(workspace.name, service)
+                if not matches or any(not item["State"].get("Health") for item in matches):
+                    message = (
+                        "Host service "
+                        + host.name
+                        + " requires existing healthy-check containers: "
+                        + service
+                    )
+                    if not preview:
+                        raise DworkError(message + "; nothing changed.")
+                    warnings.append(message + "; host start would be blocked.")
+                else:
+                    host_ids.extend(item["Id"] for item in matches)
+            if host_ids:
+                gates.append(WaitHealthy(tuple(host_ids), host.timeout))
+            host_services.append(StartHostService(host))
         for task in workspace.terminals:
             task.workspace = str(directory)
             task.directory = str(workspace.directory)
@@ -253,4 +298,5 @@ def build_activation_plan(
         tuple(terminals),
         tuple(browsers),
         tuple(warnings),
+        tuple(host_services),
     )

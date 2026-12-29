@@ -111,7 +111,7 @@ locked member, protected project names for directory bundles, or `-`. Local CLI 
 for sorted names only, without a table or Docker status queries. Changed Compose identity,
 selection options, or managed services requires explicit re-registration.
 `dwork down` stops registered container workloads on the current Docker target and
-locally tracked host commands, respecting service selections and `DWORK_KEEP_PROJECTS`,
+locally tracked host commands and explicit registered user services, respecting selections and `DWORK_KEEP_PROJECTS`,
 without removing containers or volumes. It shows a plan and requires confirmation.
 Visible terminal windows remain open at a shell prompt; browser windows also
 remain open. `dwork down --dry-run`
@@ -119,7 +119,7 @@ previews without stopping anything or prompting. Commands launched by older vers
 are not tracked. Tracking does not follow commands that daemonize into other groups
 or sessions. Switches share the shutdown planner and executor with `down`, excluding
 the selected registration and all its discovered child members. Outgoing commands stop before
-the batch container stop and any destination startup. A shutdown failure aborts
+host-service reverse-order stop, then the batch container stop and any destination startup. A shutdown failure aborts
 activation. This switch behavior requires 0.4.0 or newer; check installed-runtime support.
 Tasks already running in the selected workspace stay running, and approved configured
 tasks are still launched again. Missing outgoing directories retain their saved
@@ -344,6 +344,25 @@ Explicit browser selection never falls back to a different browser on failure.
 Repeated activations open the configured URLs again. A failed
 probe/opener stops further browser entries; completed task/container changes
 remain in place. `down` does not close browser windows.
+
+## Host services (0.7.0 source)
+
+Use `host_services` for an explicit, project-owned Linux `systemd-user` unit.
+Each entry requires `name`, `driver: systemd-user`, and exact `.service` `unit`;
+`cwd` must resolve inside the workspace. Optional `command` argv recreates a
+missing transient unit (systemd 254+); optional string `environment` overrides
+apply to transient creation only, not loaded units. Do not commit credentials;
+keep project-specific setup in a project-owned launcher. Existing units are reused or started as
+configured. `wait_for.containers` names selected healthy Compose services;
+`wait_for.services` names host aliases in the same workspace; dependencies are
+ordered and cycles rejected. Optional `healthcheck.http` must use `localhost` or a literal
+loopback IP and returns ready on 2xx; `wait_for.timeout` bounds readiness.
+Register explicitly, inspect with `doctor`, then preview `up NAME --dry-run`.
+Version-3 registry ownership prevents older CLIs from accidentally ignoring
+units. Locks/keep apply and shutdown stops only stored exact owned units in
+reverse order; changed invocation blocks the stop. Status JSON lists unit state
+but does not perform HTTP health waits. See the project configuration reference
+for a full example and limitations. No root unit management is supported.
 
 ## Example: host-only frontend
 

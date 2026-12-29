@@ -14,6 +14,7 @@ import dwork_common
 import dwork_browsers
 import dwork_config
 import dwork_docker
+import dwork_host
 import dwork_registry
 from dwork_registry_policy import task_protection
 import dwork_tasks
@@ -28,6 +29,8 @@ from dwork_plans import (
     OpenBrowser,
     ShutdownPlan,
     StartContainer,
+    StartHostService,
+    StopHostService,
     StopContainers,
     StopTask,
     WaitHealthy,
@@ -63,6 +66,7 @@ def plan_shutdown(
     exclude_workspace=None,
     task_records=None,
     include_workspaces=None,
+    host_records=None,
 ):
     """Select the same owned resources for down and switch, except the destination."""
     candidates = [
@@ -114,12 +118,33 @@ def plan_shutdown(
             protected_tasks.append((record, reason))
         else:
             selected_tasks.append(record)
-    return ShutdownPlan(selected, selected_tasks, protected_tasks)
+    hosts = []
+    for entry in candidates:
+        for member in entry["members"]:
+            if dwork_registry.member_locked(entry, member) or member["project"] in keep:
+                continue
+            for service in reversed(dwork_host.registered(member)):
+                if host_records is not None:
+                    # Never add newly active services after the user approved a plan.
+                    hosts.extend(record for record in host_records if record.service == service)
+                    continue
+                state = dwork_host.inspect(service)
+                if state.state not in {"missing", "inactive", "failed"}:
+                    if not state.invocation:
+                        raise DworkError(
+                            "Could not identify host-service invocation: " + service.unit
+                        )
+                    hosts.append(StopHostService(service, state))
+    return ShutdownPlan(selected, selected_tasks, protected_tasks, hosts)
 
 
 def show_shutdown_plan(plan, entries):
     for record, reason in plan.protected_tasks:
         print("Keep task (" + reason + "): " + task_label(record, entries))
+    for record in plan.tasks:
+        print(color("Would stop task: ", "stop") + task_label(record, entries))
+    for action in plan.host_services:
+        print("Would stop host service: " + action.service.unit + " (" + action.service.cwd + ")")
     for item in plan.containers:
         print(
             color("Would stop: ", "stop")
@@ -128,14 +153,19 @@ def show_shutdown_plan(plan, entries):
             + colored_name(dwork_docker.container_name(item))
             + ")"
         )
-    for record in plan.tasks:
-        print(color("Would stop task: ", "stop") + task_label(record, entries))
 
 
 def recheck_shutdown(plan, entries, target, keep):
     # Lock policy can change while the confirmation prompt is open.
     changed = dwork_registry.refresh_locks(entries)
-    allowed = plan_shutdown(entries, target, plan.containers, keep, task_records=plan.tasks)
+    allowed = plan_shutdown(
+        entries,
+        target,
+        plan.containers,
+        keep,
+        task_records=plan.tasks,
+        host_records=plan.host_services,
+    )
     for item in plan.containers:
         if item not in allowed.containers:
             project = (item.get("Config", {}).get("Labels") or {}).get("com.docker.compose.project")
@@ -156,6 +186,10 @@ def action_label(action: Action, entries: list[dict[str, Any]]) -> str:
         return "start " + item.identifier + " (" + item.project + "/" + item.service + ")"
     if isinstance(action, WaitHealthy):
         return "wait for healthy " + ", ".join(action.container_ids)
+    if isinstance(action, StartHostService):
+        return "start/reuse host service " + action.service.unit
+    if isinstance(action, StopHostService):
+        return "stop host service " + action.service.unit
     if isinstance(action, LaunchTerminal):
         return (
             "background task " if action.task.window == "none" else "terminal "
@@ -270,6 +304,22 @@ def execute_action(
             print(color("Started: " + label.removeprefix("start "), style), flush=True)
         else:
             dwork_docker.wait_healthy(action.container_ids, action.timeout)
+    elif isinstance(action, StartHostService):
+        print("Executing: " + action_label(action, entries), flush=True)
+        started = dwork_host.ensure_ready(action.service)
+        print(
+            ("Started and ready: " if started else "Already active and ready: ")
+            + action.service.unit,
+            flush=True,
+        )
+    elif isinstance(action, StopHostService):
+        stopped = dwork_host.stop(action.service, action.state)
+        print(
+            ("Stopped host service: " if stopped else "Host service already stopped: ")
+            + action.service.unit,
+            flush=True,
+        )
+        return ActionStatus.COMPLETED if stopped else ActionStatus.ALREADY_FINISHED
     elif isinstance(action, LaunchTerminal):
         task = action.task
         background = task.window == "none"
@@ -352,7 +402,7 @@ def report_failure(
     current = result.current.action if result.current is not None else None
     step = (
         "workspace shutdown"
-        if isinstance(current, (StopTask, StopContainers))
+        if isinstance(current, (StopTask, StopContainers, StopHostService))
         else action_label(current, entries)
         if current is not None
         else "before execution"
@@ -453,14 +503,20 @@ def down_workspaces(entries, preview, names=None):
         "Locked projects: " + (", ".join(dwork_registry.locked_projects(entries, target)) or "none")
     )
     show_shutdown_plan(plan, entries)
-    if not plan.containers and not plan.tasks:
+    if plan.host_services:
+        print("Host services to stop: " + str(len(plan.host_services)))
+    if not plan.containers and not plan.tasks and not plan.host_services:
         if locks_changed and not preview:
             dwork_registry.save_registry(entries)
         print("No registered containers or tracked commands need stopping.")
         return 0
     if preview:
         return 0
-    if not dwork_common.confirm_action("Stop all listed containers and tracked commands?"):
+    if not dwork_common.confirm_action(
+        "Stop all listed containers and tracked commands?"
+        if not plan.host_services
+        else "Stop all listed containers, tracked commands, and host services?"
+    ):
         print("Cancelled; nothing changed.")
         return 0
     plan, changed = recheck_shutdown(plan, entries, target, keep)
@@ -614,6 +670,9 @@ def switch_workspace(
         if active:
             dwork_docker.show_target()
         dwork_docker.show_status(workspaces, containers)
+        for workspace in workspaces:
+            for service in workspace.host_services:
+                print("Host service " + service.unit + ": " + dwork_host.inspect(service).state)
         return 0
     locks_changed = dwork_registry.refresh_locks(entries)
     target = dwork_docker.docker_target() if active else None
@@ -637,6 +696,9 @@ def switch_workspace(
         )
     dwork_registry.check_ownership(entries, candidate)
     if mode == "register":
+        for workspace in workspaces:
+            for service in workspace.host_services:
+                dwork_host.preflight(service)
         dwork_registry.save_registry(
             [e for e in entries if e["path"] != candidate["path"]] + [candidate]
         )
@@ -659,6 +721,11 @@ def switch_workspace(
         raise DworkError(
             "Workspace registration no longer matches its directory; register it again."
         )
+    # Validate all host-service destinations before any outgoing shutdown or consent.
+    for workspace in workspaces:
+        for service in workspace.host_services:
+            state = dwork_host.preflight(service)
+            print("Host service " + service.unit + ": " + state.state)
     # A host-only destination must also shut down outgoing Compose workspaces.
     has_compose = bool(active) or (not start_only and any(e["target"] is not None for e in entries))
     shutdown_target = target if active else (dwork_docker.docker_target() if has_compose else None)
@@ -710,6 +777,10 @@ def switch_workspace(
         + " browser URL(s)."
     )
     print("Tracked commands to stop: " + str(len(shutdown.tasks)))
+    if shutdown.host_services or plan.host_services:
+        print(
+            f"Host services: {len(shutdown.host_services)} stop(s), {len(plan.host_services)} start/reuse(s)."
+        )
     if start_only:
         print(
             "Member activation; outgoing shutdown is shown in the combined group plan."
@@ -739,6 +810,21 @@ def switch_workspace(
             + colored_name(item.project + "/" + item.service)
             + ")"
         )
+    for action in plan.host_services:
+        service = action.service
+        print("Would start or reuse host service: " + service.unit + " in " + service.cwd)
+        if service.command:
+            print("  Command if missing: " + shlex.join(service.command))
+        if service.environment:
+            print(
+                "  Environment override names: " + ", ".join(key for key, _ in service.environment)
+            )
+        if service.containers:
+            print("  Wait for healthy Compose services: " + ", ".join(service.containers))
+        if service.dependencies:
+            print("  Wait for host services: " + ", ".join(service.dependencies))
+        if service.health_url:
+            print("  HTTP readiness: " + service.health_url)
     for task in tasks:
         if task.healthy:
             print(
@@ -776,7 +862,15 @@ def switch_workspace(
                 + str(browser.timeout)
                 + "s)"
             )
-    if not shutdown.containers and not shutdown.tasks and not starts and not tasks and not browsers:
+    if (
+        not shutdown.containers
+        and not shutdown.tasks
+        and not shutdown.host_services
+        and not starts
+        and not plan.host_services
+        and not tasks
+        and not browsers
+    ):
         print("No container changes needed.")
     # First-time activation already asks for combined registration/switch consent;
     # discovered groups retain their separate group prompt. Child opt-outs must
@@ -935,6 +1029,7 @@ def switch_registered_group(entries, names, name, preview):
         shutdown=shutdown,
         starts=tuple(action for item in prepared for action in item.plan.starts),
         gates=tuple(action for item in prepared for action in item.plan.gates),
+        host_services=tuple(action for item in prepared for action in item.plan.host_services),
         terminals=tuple(action for item in prepared for action in item.plan.terminals),
         browsers=tuple(action for item in prepared for action in item.plan.browsers),
         warnings=tuple(warning for item in prepared for warning in item.plan.warnings),

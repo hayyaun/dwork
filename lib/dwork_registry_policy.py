@@ -22,9 +22,20 @@ def locked_projects(entries, target):
 
 def check_ownership(entries, candidate):
     projects = {m["project"] for m in candidate["members"] if m["enabled"]}
+    units = [
+        (s["driver"], s["unit"]) for m in candidate["members"] for s in m.get("host_services", [])
+    ]
+    if len(set(units)) != len(units):
+        raise DworkError("Duplicate host service ownership inside workspace; nothing changed.")
     for entry in entries:
         if entry["path"] == candidate["path"]:
             continue
+        if set(units).intersection(
+            (s["driver"], s["unit"]) for m in entry["members"] for s in m.get("host_services", [])
+        ):
+            raise DworkError(
+                "Host service already registered to " + entry["name"] + "; nothing changed."
+            )
         if entry["target"] == candidate["target"] and projects.intersection(
             m["project"] for m in entry["members"] if m["enabled"]
         ):

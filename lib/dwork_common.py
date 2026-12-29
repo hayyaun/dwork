@@ -127,6 +127,20 @@ class BrowserTask:
     browser: str = "default"
 
 
+@dataclass(frozen=True)
+class HostService:
+    name: str
+    driver: str
+    unit: str
+    cwd: str
+    command: tuple[str, ...] = ()
+    containers: tuple[str, ...] = ()
+    dependencies: tuple[str, ...] = ()
+    health_url: str | None = None
+    timeout: float = 180
+    environment: tuple[tuple[str, str], ...] = ()
+
+
 @dataclass
 class Workspace:
     name: str
@@ -140,6 +154,7 @@ class Workspace:
     browsers: list[BrowserTask] = field(default_factory=list)
     confirm: bool = True
     registration_name: str | None = None
+    host_services: tuple[HostService, ...] = ()
 
     def manages(self, service: str) -> bool:
         return self.selected is None or service in self.selected
