@@ -12,7 +12,7 @@ Terminal tasks work on native Linux desktops, macOS, and WSL. Existing configs k
 - On native Linux, it prefers the installed terminal for `XDG_CURRENT_DESKTOP`:
   GNOME Terminal for GNOME, Konsole for KDE, or Xfce Terminal for Xfce.
 - If that preference is unavailable, it checks GNOME Terminal, Konsole, Xfce
-  Terminal, and then xterm, in that order.
+  Terminal, Kitty, and then xterm, in that order.
 - xterm is considered only for `window: new`, since it has no tab interface.
 - An unsuccessful launch is reported; dwork does not retry by opening a different
   application.
@@ -31,7 +31,7 @@ dwork --dry-run
 ```
 
 Supported values are `auto`, `windows-terminal`, `apple-terminal`, `gnome-terminal`, `konsole`,
-`xfce4-terminal`, and `xterm`. This is a launcher name, not a shell command.
+`xfce4-terminal`, `kitty`, and `xterm`. This is a launcher name, not a shell command.
 
 ## Choose a launcher for one task
 
@@ -279,3 +279,7 @@ opening windows. Python CI covers Apple Silicon and Intel macOS runners.
 - [Konsole profile title property](https://github.com/KDE/konsole/blob/master/src/profile/Profile.cpp)
 - [Xfce Terminal command-line options](https://docs.xfce.org/apps/xfce4-terminal/command-line)
 - [xterm manual](https://invisible-island.net/xterm/manpage/xterm.html)
+
+### Kitty (native Linux)
+
+`launcher: kitty` supports both `window: new` and `window: current`. New windows launch normally. Current-window tasks use a dedicated Dwork Kitty window and a private owner-only Unix socket to create successive tabs. It never changes the user's existing Kitty configuration or enables global remote control.

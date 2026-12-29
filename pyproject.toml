@@ -53,6 +53,7 @@ py-modules = [
   "dwork_registry_policy",
   "dwork_launch",
   "dwork_terminal_launch",
+  "dwork_kitty",
   "dwork_browser_launch",
   "dwork_process",
   "dwork_status",

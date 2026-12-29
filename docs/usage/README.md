@@ -160,6 +160,12 @@ Without names, `dwork up` still activates the current directory with its usual
 shutdown of eligible outgoing workspaces. Published v0.4.1 packages support only
 that no-name form.
 
+For interactive frontends, `dwork switch NAME --confirm-plan` and
+`dwork up NAME... --confirm-plan` always require confirmation of the newly
+computed activation plan, even when the workspace config sets `confirm: false`.
+Combine with `--dry-run` to inspect the plan without prompting. Without this
+optional flag, the existing CLI behavior and task/browser confirmations are unchanged.
+
 `lock NAME...` and `unlock NAME...` change only your local registration state.
 They protect containers and tracked commands through switches and `down`, for
 every child of a registered directory bundle. Locks survive shell restarts until explicitly
@@ -461,3 +467,9 @@ for the current resolved workspace/group. Both are read-only; see the
 CLI in operation terminals. Windows users run the companion on the host with an
 explicit WSL distribution and Linux CLI interpreter; the CLI remains inside WSL.
 The companion does not add unattended approvals or own shutdown.
+
+### Local graphical frontend integration
+
+`dwork scan PATH... --json` returns schema-version 1 candidate paths (`configured` or `compose`) and scan errors without registering or starting anything. `dwork scan --add PATH` saves only the explicitly selected directory using the scanner’s direct ownership checks, without launching or stopping workloads.
+
+Optional `DWORK_FRONTEND_DIR` points to a private, user-owned absolute directory. When present for a named lifecycle command, activation, shutdown, group, task and browser confirmations use atomic `prompt.json` / `reply.json` with an exact one-use request ID and a 120-second default-deny timeout. `reply.json` must contain the matching `id` and a JSON Boolean `approve`. The variable is removed from the process environment before launching development tasks. Unset it for normal interactive CLI use. Use `--confirm-plan` for named Start/Switch to show fresh consent even with config opt-out.

@@ -143,7 +143,7 @@
         "launcher": {
           "description": "Terminal adapter. auto uses DWORK_TERMINAL or platform/desktop selection. Ignored for window: none.",
           "type": "string",
-          "enum": ["auto", "windows-terminal", "apple-terminal", "gnome-terminal", "konsole", "xfce4-terminal", "xterm"],
+          "enum": ["auto", "windows-terminal", "apple-terminal", "gnome-terminal", "konsole", "xfce4-terminal", "kitty", "xterm"],
           "default": "auto"
         },
         "confirm": {

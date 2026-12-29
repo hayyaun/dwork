@@ -236,7 +236,7 @@ Each item in `terminals` supports:
   On Windows Terminal, `current` selects the most recently used window, not
   necessarily the calling shell's window. The field is `window`, not `terminal`.
 - `launcher`: `auto` (default), `apple-terminal`, `windows-terminal`, `gnome-terminal`,
-  `konsole`, `xfce4-terminal`, or `xterm`. Apple Terminal and xterm support new
+  `konsole`, `xfce4-terminal`, `kitty` (current source), or `xterm`. Apple Terminal and xterm support new
   windows only. `window: none` does not use a launcher. Explicit task
   settings override `DWORK_TERMINAL`.
 - `confirm`: boolean, default `true`. Only explicit `false` skips that task's
@@ -540,3 +540,10 @@ unavailable/different-target counts are unknown (`null`), not zero. Task credent
 sockets, command arguments, and saved environment/options are not exported. Status
 is an observation, not authorization or readiness. Older 0.3.0 releases do not have
 this API; never scrape formatted tables as a substitute or add unattended approvals.
+
+### Graphical frontend contracts (current source)
+
+- `dwork scan PATH... --json` discovers candidate paths without registration; `dwork scan --add PATH` saves only the chosen direct candidate.
+- `dwork list --json --metrics` is an optional read-only container-only sample. Keep the ordinary inventory fast and load resource usage separately.
+- Explicit named `up` and `switch` accept `--confirm-plan`; the former leaves other workspaces running. The private frontend prompt/reply JSON channel is only for presenting actual consent requests, not unattended approval.
+- Kitty `window: current` reuses a dedicated private Dwork window, not arbitrary existing user terminals.

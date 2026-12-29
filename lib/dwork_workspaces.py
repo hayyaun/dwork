@@ -515,6 +515,7 @@ def registry_command(
     start_only=False,
     prepare_only=False,
     group_switch=False,
+    force_confirm=False,
 ):
     if mode in ("switch", "forget") or (mode == "up" and name is not None):
         entry = next((e for e in entries if e["name"] == name), None)
@@ -549,10 +550,11 @@ def registry_command(
                     start_only=start_only,
                     prepare_only=prepare_only,
                     group_switch=group_switch,
+                    force_confirm=force_confirm,
                 )
         finally:
             os.chdir(original)
-    return switch_workspace(directory, options, mode, preview, entries, name)
+    return switch_workspace(directory, options, mode, preview, entries, name, force_confirm=force_confirm)
 
 
 def prepare_launches(plan: ActivationPlan) -> ActivationPlan:
@@ -583,6 +585,7 @@ def switch_workspace(
     start_only=False,
     prepare_only=False,
     group_switch=False,
+    force_confirm=False,
 ):
     known = next((e for e in entries if e["path"] == str(directory)), None)
     direct = bool(known and known.get("direct", False))
@@ -776,10 +779,10 @@ def switch_workspace(
     # First-time activation already asks for combined registration/switch consent;
     # discovered groups retain their separate group prompt. Child opt-outs must
     # not silently approve a parent-directory group switch.
-    confirm_activation = mode == "up" or (
+    confirm_activation = force_confirm or mode == "up" or (
         mode == "activate" and existing is not None and not discovered
     )
-    skip_activation_confirmation = not discovered and not workspaces[0].confirm
+    skip_activation_confirmation = not force_confirm and not discovered and not workspaces[0].confirm
     if confirm_activation:
         print(
             "Workspace activation confirmation: "
@@ -818,15 +821,11 @@ def confirm_prepared_activation(prepared, *, named=False):
         print("Cancelled; nothing changed.")
         return False
     if prepared.discovered:
-        try:
-            answer = input(
-                "Start all listed projects in " + prepared.candidate["name"] + " together? (y/N) "
-                if prepared.start_only
-                else "Switch all listed projects together? (y/N) "
-            )
-        except EOFError:
-            answer = ""
-        if answer.strip().lower() != "y":
+        if not dwork_common.confirm_action(
+            "Start all listed projects in " + prepared.candidate["name"] + " together?"
+            if prepared.start_only
+            else "Switch all listed projects together?"
+        ):
             print("Cancelled; nothing changed.")
             return False
     return True
@@ -856,7 +855,7 @@ def apply_prepared_activation(prepared, entries, *, confirmed=False):
     return 0
 
 
-def prepare_registered_workspaces(entries, names, preview, *, group_switch=False):
+def prepare_registered_workspaces(entries, names, preview, *, group_switch=False, force_confirm=False):
     """Resolve and preflight the entire selection before any mutation or consent."""
     selected = dwork_registry.select_registrations(entries, names)
     for entry in selected:
@@ -877,15 +876,16 @@ def prepare_registered_workspaces(entries, names, preview, *, group_switch=False
             start_only=True,
             prepare_only=True,
             group_switch=group_switch,
+            force_confirm=force_confirm,
         )
         for entry in selected
     ]
     return selected, prepared
 
 
-def up_registered_workspaces(entries, names, preview):
+def up_registered_workspaces(entries, names, preview, *, force_confirm=False):
     """Prepare and approve all named destinations before starting any of them."""
-    selected, prepared = prepare_registered_workspaces(entries, names, preview)
+    selected, prepared = prepare_registered_workspaces(entries, names, preview, force_confirm=force_confirm)
     if preview:
         return 0
     if not all(confirm_prepared_activation(item, named=True) for item in prepared):

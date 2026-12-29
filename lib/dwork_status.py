@@ -3,6 +3,9 @@
 from copy import deepcopy
 from pathlib import Path
 import os
+import json
+import re
+import math
 
 from dwork_common import DworkError
 import dwork_config
@@ -24,7 +27,38 @@ def docker_snapshot(required):
         return {"available": False, "target": None, "error": str(error)}, []
 
 
-def snapshot(entries, *, scope, docker=None, containers=None):
+def _memory_bytes(value):
+    match = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*(B|kB|KB|MB|GB|TB|KiB|MiB|GiB|TiB)\s*", value)
+    if not match:
+        raise ValueError("Invalid Docker memory value")
+    units = {"B": 1, "kB": 1000, "KB": 1000, "MB": 1000**2, "GB": 1000**3, "TB": 1000**4,
+             "KiB": 1024, "MiB": 1024**2, "GiB": 1024**3, "TiB": 1024**4}
+    return round(float(match[1]) * units[match[2]])
+
+
+def _container_metrics(ids):
+    """One read-only sample, by exact selected container IDs; unknown on failure."""
+    if not ids:
+        return {}
+    try:
+        output = dwork_docker.docker("stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *sorted(ids), timeout=12)
+        stats = {}
+        for line in output.splitlines():
+            value = json.loads(line)
+            ident = value["ID"]
+            if ident not in ids or ident in stats:
+                continue
+            cpu = float(value["CPUPerc"].removesuffix("%"))
+            if not math.isfinite(cpu) or cpu < 0:
+                continue
+            memory = _memory_bytes(value["MemUsage"].split("/", 1)[0])
+            stats[ident] = (cpu, memory)
+        return stats
+    except (DworkError, OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def snapshot(entries, *, scope, docker=None, containers=None, metrics=False):
     """Inspect copies only. Task credentials and saved environment/options never escape."""
     entries = deepcopy(entries)
     if scope == "registered":
@@ -46,6 +80,7 @@ def snapshot(entries, *, scope, docker=None, containers=None):
         if name.strip()
     }
     rows = []
+    metric_ids = {}
     for entry in sorted(entries, key=lambda item: item["name"]):
         directory_available = Path(entry["path"]).is_dir() and all(
             Path(member["directory"]).is_dir() for member in entry["members"]
@@ -90,6 +125,11 @@ def snapshot(entries, *, scope, docker=None, containers=None):
             if not current_target
             else "containers"
         )
+        if metrics:
+            metric_ids[entry["name"]] = (
+                {item["Id"] for item in selected if item["State"]["Status"] in ("running", "restarting")}
+                if current_target and visible else None
+            )
         rows.append(
             {
                 "name": entry["name"],
@@ -117,11 +157,21 @@ def snapshot(entries, *, scope, docker=None, containers=None):
                 },
             }
         )
+    if metrics:
+        all_ids = set().union(*(ids for ids in metric_ids.values() if ids is not None))
+        measured = _container_metrics(all_ids)
+        for row in rows:
+            ids = metric_ids[row["name"]]
+            row["container_metrics"] = (
+                {"cpu_percent": sum(measured[i][0] for i in ids),
+                 "memory_bytes": sum(measured[i][1] for i in ids), "sampled_containers": len(ids)}
+                if ids is not None and ids.issubset(measured) else None
+            )
     return {"schema_version": SCHEMA_VERSION, "scope": scope, "docker": docker, "workspaces": rows}
 
 
-def registered_snapshot():
-    return snapshot(dwork_registry.read_registry(), scope="registered")
+def registered_snapshot(*, metrics=False):
+    return snapshot(dwork_registry.read_registry(), scope="registered", metrics=metrics)
 
 
 def current_snapshot(directory, options):

@@ -3,7 +3,7 @@
 import shlex
 import subprocess
 
-from dwork_common import DworkError, color, colored_name
+from dwork_common import DworkError, color, colored_name, confirm_action
 from dwork_launch import TerminalLaunch
 from dwork_process import run_command
 from dwork_terminal_launch import (
@@ -31,13 +31,9 @@ def confirm_terminal(task):
         + color(shlex.join(task.command), "bold")
         + " in "
         + str(task.cwd)
-        + "? (y/N) "
+        + "?"
     )
-    try:
-        answer = input(prompt)
-    except EOFError:
-        answer = ""
-    return answer.strip().lower() == "y"
+    return confirm_action(prompt)
 
 
 def open_terminal(task, *, launch: TerminalLaunch | None = None):

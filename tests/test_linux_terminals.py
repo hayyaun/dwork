@@ -65,6 +65,16 @@ class LinuxTerminalTests(unittest.TestCase):
         ):
             self.assertEqual(dwork_terminals.choose_launcher(self.task), "xterm")
 
+    def test_kitty_auto_fallback_and_private_current_window_helper(self):
+        self.task.window = "current"
+        with patch.object(shutil, "which", side_effect=lambda name: "/usr/bin/" + Path(name).name if Path(name).name in {"kitty", "bash"} else None):
+            self.assertEqual(dwork_terminals.choose_launcher(self.task), "kitty")
+            args = dwork_terminals.linux_terminal_arguments(self.task, "kitty")
+            self.assertEqual(args[0], sys.executable)
+            self.assertTrue(args[2].endswith("dwork_kitty.py"))
+            self.assertIn(self.task.title, args)
+            self.assertEqual(args[args.index("--") + 1:], ["/usr/bin/bash", "-lic", "exec echo 'hello world'"])
+
     def test_auto_does_not_choose_xterm_for_tabs(self):
         self.task.window = "current"
         with patch.object(
@@ -79,6 +89,7 @@ class LinuxTerminalTests(unittest.TestCase):
                 ("gnome-terminal", "--"),
                 ("konsole", "-e"),
                 ("xfce4-terminal", "--execute"),
+                ("kitty", "--"),
                 ("xterm", "-e"),
             ):
                 with self.subTest(launcher=launcher):

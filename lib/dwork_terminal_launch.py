@@ -111,7 +111,7 @@ def choose_launcher(task):
         if shutil.which(launcher):
             return launcher
     raise DworkError(
-        "No supported Linux terminal is installed for this window mode. Install GNOME Terminal, Konsole, Xfce Terminal, or xterm (new windows only), or set DWORK_TERMINAL."
+        "No supported Linux terminal is installed for this window mode. Install GNOME Terminal, Konsole, Xfce Terminal, Kitty, or xterm (new windows only), or set DWORK_TERMINAL."
     )
 
 
@@ -132,6 +132,11 @@ def linux_terminal_arguments(task, launcher):
         if not os.environ.get("DISPLAY"):
             raise DworkError("xterm requires an X11 DISPLAY (including XWayland).")
     command = task_command(task)
+    if launcher == "kitty":
+        if task.window == "current":
+            return [sys.executable, "-B", str(Path(__file__).with_name("dwork_kitty.py")),
+                    "--cwd", str(task.cwd), "--title", task.title, "--", *command]
+        return [launcher, "--directory", str(task.cwd), "--title", task.title, "--", *command]
     if launcher == "gnome-terminal":
         return [
             launcher,

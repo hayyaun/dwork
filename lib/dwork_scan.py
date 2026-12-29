@@ -72,10 +72,11 @@ SCAN_REPO_MARKERS = frozenset(
 ) | frozenset(dwork_config.FILENAMES)
 
 
-def scan_directories(root):
+def scan_directories(root, *, interactive=None):
     configured, compose = [], []
     errors = []
-    interactive = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+    if interactive is None:
+        interactive = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
     latest, last_update, rendered_rows = None, None, 0
 
     def progress(path, force=False):
@@ -312,3 +313,42 @@ def scan_workspaces(root, entries, preview):
     else:
         print("No unregistered Compose-only directories found.")
     return 1 if failures else 0
+
+
+def discover_snapshot(roots, entries):
+    """Inventory candidate directories for frontends; never register or launch."""
+    known = {entry["path"] for entry in entries}
+    candidates, errors, seen = [], [], set()
+    for root in roots:
+        configured, compose, failures = scan_directories(root, interactive=False)
+        errors.extend(failures)
+        for kind, paths in (("configured", configured), ("compose", compose)):
+            for path in paths:
+                resolved = str(path.resolve())
+                if resolved in known or resolved in seen:
+                    continue
+                seen.add(resolved)
+                candidates.append({"path": resolved, "kind": kind})
+    return {"schema_version": 1, "candidates": candidates, "errors": errors}
+
+
+def register_selected_directory(directory, entries):
+    """Register one explicitly selected scan candidate, with direct ownership."""
+    directory = Path(directory).expanduser().resolve(strict=True)
+    if not directory.is_dir() or not ((directory / "dwork.yml").is_file() or any((directory / f).is_file() for f in dwork_config.FILENAMES)):
+        raise DworkError("Directory is not a Dwork or Compose scan candidate.")
+    if any(entry["path"] == str(directory) for entry in entries):
+        print("Already registered: " + str(directory))
+        return 0
+    with dwork_config.compose_environment({}):
+        workspace = dwork_config.load_workspace(directory)
+        target = dwork_docker.docker_target() if workspace.enabled else None
+        base = workspace.registration_name or re.sub(r"[^A-Za-z0-9_.-]+", "-", workspace.name).strip("-_.") or "workspace"
+        name, suffix = base, 2
+        while any(entry["name"] == name for entry in entries):
+            name, suffix = base + "-" + str(suffix), suffix + 1
+        candidate = dwork_registry.registration(directory, [], [workspace], target, name, direct=True)
+    dwork_registry.check_ownership(entries, candidate)
+    dwork_registry.save_registry([*entries, candidate])
+    print("Registered " + name + " at " + str(directory) + ". No containers or terminals changed.")
+    return 0

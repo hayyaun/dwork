@@ -3,13 +3,18 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 import os
+import json
+import stat
+import tempfile
+import time
+import uuid
 import re
 import sys
 import zlib
 from typing import TextIO
 
 
-LINUX_TERMINALS = ("gnome-terminal", "konsole", "xfce4-terminal", "xterm")
+LINUX_TERMINALS = ("gnome-terminal", "konsole", "xfce4-terminal", "kitty", "xterm")
 LAUNCHERS = ("auto", "windows-terminal", "apple-terminal", *LINUX_TERMINALS)
 
 
@@ -42,7 +47,52 @@ def colored_name(value: object, display: object | None = None, stream: TextIO | 
     return color(value if display is None else display, code, stream)
 
 
+# Optional local frontend consent channel. Remove it from the exported
+# environment so a launched development task never inherits the session.
+_FRONTEND_DIR = os.environ.pop("DWORK_FRONTEND_DIR", None)
+
+
+def _atomic_json(path: Path, payload: dict) -> None:
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
+        json.dump(payload, handle)
+        temporary = handle.name
+    os.replace(temporary, path)
+
+
+def _frontend_confirm(prompt: str, directory: str, *, timeout: float = 120) -> bool:
+    root = Path(directory)
+    try:
+        info = root.lstat()
+        if (not root.is_absolute() or not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != os.getuid() or info.st_mode & 0o077):
+            raise DworkError("Frontend consent directory must be private and user-owned.")
+    except OSError as error:
+        raise DworkError("Frontend consent directory unavailable.") from error
+    token = uuid.uuid4().hex
+    request = root / "prompt.json"
+    response = root / "reply.json"
+    deadline = time.monotonic() + timeout
+    payload = {"id": token, "prompt": prompt, "pending": True}
+    _atomic_json(request, payload)
+    print(prompt + " [waiting for frontend confirmation]", flush=True)
+    try:
+        while time.monotonic() < deadline:
+            try:
+                reply = json.loads(response.read_text())
+                if reply.get("id") == token and type(reply.get("approve")) is bool:
+                    return bool(reply["approve"])
+            except (OSError, ValueError, AttributeError):
+                pass
+            time.sleep(0.1)
+        print("Frontend confirmation expired; consent declined.", flush=True)
+        return False
+    finally:
+        _atomic_json(request, {**payload, "pending": False})
+
+
 def confirm_action(prompt: str) -> bool:
+    if _FRONTEND_DIR is not None:
+        return _frontend_confirm(prompt, _FRONTEND_DIR)
     try:
         return input(prompt + " (y/N) ").strip().lower() == "y"
     except EOFError:

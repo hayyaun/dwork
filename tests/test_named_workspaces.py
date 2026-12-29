@@ -49,6 +49,22 @@ class NamedWorkspaceTests(unittest.TestCase):
     def entries(self):
         return json.loads(self.state.read_text())["workspaces"]
 
+    def test_confirm_plan_requires_fresh_consent_for_named_switch_even_when_config_opts_out(self):
+        self.register("alpha", config={"confirm": False})
+        self.register("beta")
+        containers = [legacy.container("a", "alpha"), legacy.container("b", "beta", state="running")]
+        for command in ("switch alpha --confirm-plan --dry-run", "switch alpha --confirm-plan", "up alpha --confirm-plan"):
+            with self.subTest(command=command):
+                before = self.state.read_bytes()
+                result, changes, _ = self.cli(command, containers=containers, answer="n\n")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(changes, [])
+                self.assertEqual(self.state.read_bytes(), before)
+                self.assertIn("confirmation: required", result.stdout)
+        result, changes, _ = self.cli("switch alpha --confirm-plan", containers=containers, answer="y\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(changes, [["stop", "b"], ["start", "a"]])
+
     def test_up_starts_selected_set_once_without_stopping_other_workspaces(self):
         self.register("alpha")
         self.register("beta")

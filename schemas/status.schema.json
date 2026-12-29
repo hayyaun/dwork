@@ -158,6 +158,16 @@
               }
             ]
           },
+          "container_metrics": {
+            "type": ["object", "null"],
+            "description": "Optional read-only sample of running owned containers, excluding host tasks.",
+            "properties": {
+              "cpu_percent": { "type": "number", "minimum": 0 },
+              "memory_bytes": { "type": "integer", "minimum": 0 },
+              "sampled_containers": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["cpu_percent", "memory_bytes", "sampled_containers"]
+          },
           "tasks": {
             "type": "object",
             "properties": {

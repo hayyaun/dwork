@@ -91,6 +91,14 @@ and keep the config up to date. Existing Compose projects work without a `dwork.
 [All commands](docs/usage/README.md) ·
 [Scanning, groups, and locks](docs/workspaces/README.md)
 
+For graphical frontends, current source exposes read-only JSON discovery and
+resource sampling, explicit selected registration and live-plan confirmations.
+Native Linux terminal support also includes Kitty, with isolated tab sessions.
+See [frontend integration](docs/usage/README.md#local-graphical-frontend-integration)
+and [terminal launchers](docs/terminals/README.md#kitty-native-linux). Check
+`dwork --help` for support in your installed build.
+
+
 ## Describe your workspace
 
 CLI 0.6.1+ accepts an optional top-level `name: my-app` in `dwork.yml` as the

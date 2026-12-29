@@ -53,7 +53,13 @@ published v0.4.1 packages lack these additions. See the bundled
 reference for their scope and unchanged confirmation/ownership rules.
 Scanning registers valid `dwork.yml` workspaces first, then offers Compose-only
 projects (including those with `compose.yml`) for selection; it never starts or
-stops workloads.
+stops workloads. Current source provides `scan PATH... --json` for
+read-only discovery and `scan --add PATH` to register exactly one explicitly
+selected candidate. For GUI previews never call ordinary `scan`, which saves
+configured workspaces before offering the Compose picker. Named `up` and
+`switch` can require fresh consent using `--confirm-plan`; preserve the
+distinction between Start and Switch. Check runtime help for these options.
+
 CLI 0.6.0+ adds flat reusable groups of registered
 workspaces. Check installed `--help` before using `group` or `--group`; published
 v0.5.0 packages lack them. Read [reusable group guidance](references/configuration.md#reusable-named-groups)
@@ -164,6 +170,8 @@ invent service names, commands, health checks, or folders.
   user explicitly requests it. Prefer portable `launcher: auto` and `window: new`
   defaults unless the user requests a particular terminal setup. Apple Terminal
   and xterm support new windows only; do not emulate tabs with UI keystrokes.
+  Current source supports Kitty on native Linux, including a dedicated private
+  Dwork tab session for `window: current`; do not enable global remote control.
 - Use `window: none` only for commands the user wants detached with output
   discarded. Tracked terminal/background commands need Python 3.13+ on macOS;
   Linux/WSL require Python 3.10+. Switching away or `down` stops eligible process
@@ -281,6 +289,10 @@ Quit closes only the tray. Native Linux/macOS login startup is opt-in and edited
 protected. Version-1 `list --json`/`status --json` are read-only observations, not
 approval or ownership tokens. Old published 0.3.0 builds lack these new interfaces;
 check runtime support instead of scraping tables or bypassing checks.
+Current source optionally returns container-only CPU/RAM via `list --json --metrics`;
+this is not host-task usage and unavailable metrics are not zero. Frontends must
+present each matching live consent request to the user; never pre-answer the
+private `DWORK_FRONTEND_DIR` reply protocol or treat status as consent.
 
 Explain the chosen commands, services, prerequisites, and verification result.
 Tell the user that a normal `dwork` invocation asks before registering a new

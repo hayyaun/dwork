@@ -51,3 +51,5 @@ Status is a point-in-time observation, not a cached permission or application-re
 signal. The mutating CLI rechecks ownership, locks, and the existing confirmations
 before executing the same operations as before. JSON adds no unattended mutation,
 approval flag, retry/resume API, registry format, or configuration field.
+
+Optional `dwork list --json --metrics` adds `container_metrics` to each registered row. It is either `null` (unavailable, host-only, different Docker target, or incomplete sample) or `{ "cpu_percent": number, "memory_bytes": integer, "sampled_containers": integer }`. The estimate sums only running/restarting owned Compose containers sampled in a single read-only Docker stats call by exact IDs, not host tasks or memory limits. The ordinary schema-v1 status interface and command cost are unchanged unless requested.
