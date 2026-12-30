@@ -1,0 +1,41 @@
+name: Raycast macOS distribution verification
+
+on:
+  # Bootstrap once when introducing the workflow; future checks are opt-in.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/raycast-macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  raycast-macos:
+    name: Raycast headless build and tests (macOS)
+    runs-on: macos-15
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: integrations/raycast
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Check types and test the isolated CLI adapter
+        run: |
+          npm run typecheck
+          npm test
+      - name: Build distribution without installing Raycast or publishing
+        run: |
+          output="$(mktemp -d "$RUNNER_TEMP/raycast-dist.XXXXXX")"
+          npm run build -- -e dist -o "$output" --non-interactive --exit-on-error
+          test -s "$output/workspaces.js"
+          test -s "$output/package.json"
+          test -s "$output/assets/extension-icon.png"
+          echo 'Headless distribution verified. Native Raycast UI remains a separate manual test.'
