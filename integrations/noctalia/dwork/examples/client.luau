@@ -1,6 +1,7 @@
 --!nonstrict
 -- Reference client for other Noctalia plugins. No Python or Dwork invocation.
 -- Call request(method, params, cb); drive tick() from your existing update().
+-- Panel entries must opt into ticks using panel.setWantsSecondTicks(true).
 -- Callbacks receive (result, error), where error is {code, message} or nil.
 local client = {}
 local pending = {}
@@ -21,7 +22,9 @@ function client.request(method, params, callback)
   if type(runtime)~="string" or runtime:sub(1,1)~="/" then callback(nil,errorValue("runtime_unavailable","XDG_RUNTIME_DIR unavailable")); return false end
   if outstanding>=limit then callback(nil,errorValue("busy","Too many pending requests")); return false end
   outstanding = outstanding+1
-  local accepted = noctalia.readFileAsync("/proc/sys/kernel/random/uuid",function(raw,err)
+  -- procfs reports size zero; use cat to read its kernel-generated UUID.
+  local accepted = noctalia.runAsync({"cat", "/proc/sys/kernel/random/uuid"},function(res)
+    local raw = res and res.exitCode == 0 and res.stdout
     local id = type(raw)=="string" and raw:gsub("[%s%-]","") or ""
     if #id~=32 or not id:match("^[a-f0-9]+$") or pending[id] then
       outstanding=outstanding-1; callback(nil,errorValue("request_id","Could not generate request ID")); return
@@ -36,7 +39,7 @@ function client.request(method, params, callback)
       client.tick()
     end,5000)
     if not launched then settle(id,nil,errorValue("busy","Could not dispatch Dwork request")) end
-  end)
+  end,5000)
   if not accepted then outstanding=outstanding-1; callback(nil,errorValue("busy","Could not read request ID")); return false end
   return true
 end
@@ -66,4 +69,5 @@ function client.tick()
     end
   end
 end
+function client.busy() return outstanding > 0 end
 return client

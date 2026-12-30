@@ -379,8 +379,8 @@ noctalia={
  fileExists=function() return mode~="timeout" end,
  removeFile=function() return true end,
  json={encode=function(req) assert(req.id==id and req.version==1);return "payload" end,decode=function() return response end},
- readFileAsync=function(path,cb) reads=reads+1;if path=="/proc/sys/kernel/random/uuid" then cb("01234567-89ab-cdef-0123-456789abcdef\n") else cb("response") end;return true end,
- runAsync=function(args,cb) assert(args[1]=="noctalia" and args[3]=="plugin" and args[4]=="hayyaun/dwork:service");cb({exitCode=mode=="absent" and 1 or 0});return true end,
+ readFileAsync=function(path,cb) reads=reads+1;assert(path~="/proc/sys/kernel/random/uuid");cb("response");return true end,
+ runAsync=function(args,cb) if args[1]=="cat" then assert(args[2]=="/proc/sys/kernel/random/uuid");cb({exitCode=0,stdout="01234567-89ab-cdef-0123-456789abcdef\n"});return true end;assert(args[1]=="noctalia" and args[3]=="plugin" and args[4]=="hayyaun/dwork:service");cb({exitCode=mode=="absent" and 1 or 0});return true end,
 }
 local client=assert(loadfile(arg[1]))()
 local function callback(result,err)
@@ -390,11 +390,11 @@ local function callback(result,err)
  elseif mode=="invalid" then assert(err.code=="invalid_response")
  else assert(err.code=="timeout") end
 end
-assert(client.request("capabilities",{},callback));assert(callbacks==1)
+assert(client.request("capabilities",{},callback));assert(callbacks==1 and not client.busy())
 mode="absent"; client.request("capabilities",{},callback);assert(callbacks==2)
 mode="invalid";response.id="wrong";client.request("capabilities",{},callback);assert(callbacks==3)
-mode="timeout";client.request("capabilities",{},callback);assert(callbacks==3)
-now=36000;client.tick();assert(callbacks==4)
+mode="timeout";client.request("capabilities",{},callback);assert(callbacks==3 and client.busy())
+now=36000;client.tick();assert(callbacks==4 and not client.busy())
 local before=reads;client.tick();assert(reads==before)
 """
         result = subprocess.run(
