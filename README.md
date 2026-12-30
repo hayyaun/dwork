@@ -24,7 +24,7 @@ see [getting started](#get-started).
 
 The 0.7.0 CLI adds an optional frontend protocol, read-only scan results, container
 resource metrics, Kitty support, and explicit Linux user systemd Host Services. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
-is an example of a separate graphical frontend. An independent [Dwork plugin for Noctalia](integrations/noctalia/dwork/README.md) with an opt-in versioned IPC adapter is in development; no GUI is required to use dwork.
+is an example of a separate graphical frontend. An independent [Dwork plugin for Noctalia](integrations/noctalia/dwork/README.md) with an opt-in versioned IPC adapter is in development; it rejects malformed requests without launching Dwork. No GUI is required to use dwork.
 
 ## Install
 

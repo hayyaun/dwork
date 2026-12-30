@@ -43,12 +43,15 @@ def require(condition, message, code="invalid_request"):
         raise ProtocolError(code, message)
 
 
-def parse(raw):
+def decode_request(raw):
     require(len(raw.encode()) <= MAX_REQUEST, "Request exceeds size limit")
     try:
-        value = json.loads(raw)
-    except ValueError as exc:
+        return json.loads(raw)
+    except (ValueError, RecursionError) as exc:
         raise ProtocolError("invalid_request", "Invalid JSON request") from exc
+
+
+def validate_request(value):
     require(isinstance(value, dict), "Request must be an object")
     require(
         type(value.get("version")) is int and value["version"] == VERSION,
@@ -114,7 +117,7 @@ def dwork_json(args):
     )
     try:
         doc = json.loads(result.stdout)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise ProtocolError("incompatible_cli", "Dwork did not return JSON") from exc
     require(
         isinstance(doc, dict) and doc.get("schema_version") == 1,
@@ -413,11 +416,13 @@ def main(argv):
         "Expected local/external JSON request",
     )
     validation_error = None
+    # Decode once, after the byte limit. Undecodable or oversized requests
+    # cannot safely identify a caller; keep the original protocol error.
+    raw = decode_request(argv[1])
     try:
-        req = parse(argv[1])
+        req = validate_request(raw)
     except ProtocolError as exc:
         # Reply to valid correlated IDs even when the version/method is rejected.
-        raw = json.loads(argv[1])
         if (
             not isinstance(raw, dict)
             or not isinstance(raw.get("id"), str)

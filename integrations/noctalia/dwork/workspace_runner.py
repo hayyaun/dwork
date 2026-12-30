@@ -28,8 +28,11 @@ def atomic(path, value):
 
 def read(path, default=None):
     try:
-        return json.loads(path.read_text())
-    except (OSError, ValueError):
+        value = json.loads(path.read_text())
+        # All runtime documents are objects; never pass a scalar or list to
+        # callers expecting state, prompt or reply mappings.
+        return value if isinstance(value, dict) else default
+    except (OSError, ValueError, RecursionError):
         return default
 
 
@@ -203,8 +206,8 @@ def status(root):
     if not session:
         return {"running": False}
     state = read(session / "state.json", {})
-    if not state:
-        return {"running": False, "error": "Operation state missing"}
+    if state.get("id") != session.name or type(state.get("running")) is not bool:
+        return {"running": False, "exit_code": 1, "error": "Operation state missing or invalid"}
     if state.get("running"):
         fd = os.open(root / "operation.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
@@ -227,7 +230,10 @@ def status(root):
     if (
         state.get("running")
         and prompt.get("pending") is True
-        and reply.get("id") != prompt.get("id")
+        and isinstance(prompt.get("id"), str)
+        and re.fullmatch(r"[a-f0-9]{32}", prompt["id"])
+        and isinstance(prompt.get("prompt"), str)
+        and reply.get("id") != prompt["id"]
     ):
         state["prompt"] = prompt
     try:

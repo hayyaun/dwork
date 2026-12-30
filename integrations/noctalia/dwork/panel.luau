@@ -13,7 +13,7 @@ local actionNames = {start=tr("action.start"), up=tr("action.start"), switch=tr(
 local function api(method, params, callback)
   local dir = noctalia.pluginDir()
   if not dir or not noctalia.commandExists("python3") then callback(nil, tr("panel.missing_python")); return end
-  counter += 1
+  counter = counter + 1
   local rawId = string.format("%.0f%06d", noctalia.nowMs(), counter)
   local id = string.rep("0", math.max(0, 32-#rawId)) .. rawId
   local request = noctalia.json.encode({version=1,id=id,method=method,params=params})
@@ -21,7 +21,7 @@ local function api(method, params, callback)
   local accepted = noctalia.runAsync({"python3","-B",dir.."/bridge.py","local",request}, function(res)
     if not opened or epoch ~= generation then return end
     local ok, response = pcall(noctalia.json.decode, res and res.stdout or "")
-    if not res or res.exitCode ~= 0 or not ok or type(response) ~= "table" or response.version ~= 1 or response.id ~= id then
+    if not res or res.exitCode ~= 0 or not ok or type(response) ~= "table" or response.version ~= 1 or response.id ~= id or type(response.ok) ~= "boolean" then
       callback(nil, tr("panel.unavailable")); return
     end
     if not response.ok then callback(nil, type(response.error)=="table" and response.error.message or tr("panel.failed")); return end
@@ -50,7 +50,7 @@ local function counts(w)
   local h=type(w.host_services)=="table" and w.host_services or {}
   local t=type(w.tasks)=="table" and w.tasks or {}
   local active=0
-  for _,service in ipairs(h) do if service.state=="active" or service.state=="reloading" then active+=1 end end
+  for _,service in ipairs(h) do if service.state=="active" or service.state=="reloading" then active=active+1 end end
   return c.running or 0,c.total or 0,active,#h,t.running or 0
 end
 
@@ -89,10 +89,15 @@ poll=function(wait)
   api("operation.status",{wait=wait==true},function(state,err)
     polling=false
     if err then errorText=err; render(); return end
-    if type(state)~="table" or type(state.running)~="boolean" then errorText=tr("panel.invalid_operation"); render(); return end
+    if type(state)~="table" or type(state.running)~="boolean" or (state.running and type(state.id)~="string") then errorText=tr("panel.invalid_operation"); render(); return end
     local wasRunning=operation and operation.running
     errorText=nil
-    if state.running or (operation and operation.id==state.id) then operation=state end
+    if state.running or (operation and operation.id==state.id) then operation=state
+    elseif wasRunning and not state.id then
+      -- A vanished or unreadable session must not leave the old busy view stuck.
+      operation={id=operation.id,action=operation.action,name=operation.name,running=false,
+        exit_code=1,error=state.error or tr("panel.invalid_operation"),output=operation.output}
+    elseif state.error then errorText=state.error end
     render()
     if state.running then poll(true) elseif wasRunning then refresh() end
   end)
@@ -165,7 +170,7 @@ local function card(w,index)
   if ht>0 then table.insert(badges,pill(tr("panel.host",{running=hr,total=ht}),false)) end
   if taskRunning>0 then table.insert(badges,pill(tr("panel.tasks",{count=taskRunning}),false)) end
   local protected=0
-  for _,member in ipairs(w.members or {}) do if member.protected then protected+=1 end end
+  for _,member in ipairs(w.members or {}) do if member.protected then protected=protected+1 end end
   if w.temporary_locked then table.insert(badges,pill(noctalia.tr("status.locked"),true))
   elseif protected>0 then table.insert(badges,pill(noctalia.tr("status.protected"),true)) end
   local m=w.container_metrics
@@ -242,7 +247,7 @@ local function sampleRows()
   return {workspace("atlas",2,2,2,2,false),workspace("studio",1,3,0,1,false),workspace("docs",0,0,1,1,false),workspace("lab",0,2,0,0,true)}
 end
 function onOpen(context)
-  opened=true; generation+=1; polling=false; starting=false; loading=false; metricLoading=false; confirmation=nil; scan=nil; errorText=nil; notice=nil
+  opened=true; generation=generation+1; polling=false; starting=false; loading=false; metricLoading=false; confirmation=nil; scan=nil; errorText=nil; notice=nil
   sample=tostring(context or "")=="sample"
   if operation and not operation.running then operation=nil end
   if sample then
@@ -252,7 +257,7 @@ function onOpen(context)
   local cached=noctalia.state.get("inventory_cache")
   rows=type(cached)=="table" and cached or {}; query=""; refresh(); poll(false); render()
 end
-function onClose() opened=false; generation+=1 end
+function onClose() opened=false; generation=generation+1 end
 function update() if opened and operation and operation.running then poll(true) end end
 noctalia.state.watch("ipc_change", function(change)
   if not opened or sample or type(change)~="table" then return end
