@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hayyaun/dwork",
+  "title": "Dwork",
+  "description": "Inspect development workspaces, discover candidates and preview lifecycle plans without mutations.",
+  "repository": {
+    "url": "https://github.com/hayyaun/dwork",
+    "source": "github",
+    "id": "1426284149",
+    "subfolder": "integrations/mcp"
+  },
+  "websiteUrl": "https://github.com/hayyaun/dwork/tree/main/integrations/mcp",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "dwork-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--dwork",
+          "description": "Absolute Dwork CLI executable path (required if Dwork is not on PATH).",
+          "isRequired": false,
+          "format": "filepath"
+        },
+        {
+          "type": "named",
+          "name": "--scan-root",
+          "description": "Allowed project discovery root; repeat up to eight times. Omit to disable scanning.",
+          "isRequired": false,
+          "isRepeated": true,
+          "format": "filepath"
+        }
+      ]
+    }
+  ]
+}

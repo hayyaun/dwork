@@ -247,6 +247,19 @@ mypy; core modules retain normal checking.
 
 ## Tests
 
+Optional integration checks are separate from core packaging:
+
+```sh
+python3 -B -m unittest discover -s integrations/mcp -p 'test_*.py' -v
+(cd integrations/vscode && npm run check && npm test)
+(cd integrations/raycast && npm ci && npm run typecheck && npm test)
+```
+
+The integration workflow uses one Linux runner and does not launch real workloads.
+These test and type checks do not replace native VS Code/WSL and macOS Raycast
+UI smoke testing. See the [integration index](../../integrations/README.md).
+
+
 Windows transport unit tests supply fake tool discovery and dispatch explicitly,
 so they run on headless Linux and macOS as well as WSL. A separate missing-tool
 regression verifies that unavailable PowerShell still blocks dispatch; no runtime

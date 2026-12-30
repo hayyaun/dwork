@@ -21,13 +21,13 @@ test:
 	@"$(PYTHON)" -B -m unittest discover -s tests -v
 
 quality:
-	@"$(PYTHON)" -m ruff check lib scripts tests companion/src integrations/noctalia/dwork
-	@"$(PYTHON)" -m ruff format --check lib scripts tests companion/src integrations/noctalia/dwork
+	@"$(PYTHON)" -m ruff check lib scripts tests companion/src integrations/noctalia/dwork integrations/mcp
+	@"$(PYTHON)" -m ruff format --check lib scripts tests companion/src integrations/noctalia/dwork integrations/mcp
 	@"$(PYTHON)" -m mypy
 	@"$(PYTHON)" scripts/prepare-homebrew-checkout.py --check-stable
 
 format:
-	@"$(PYTHON)" -m ruff format lib scripts tests companion/src integrations/noctalia/dwork
+	@"$(PYTHON)" -m ruff format lib scripts tests companion/src integrations/noctalia/dwork integrations/mcp
 
 serve:
 	@"$(PYTHON)" -m http.server 8000 --directory site

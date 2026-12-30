@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dwork-mcp"
+dynamic = ["version"]
+description = "Read-only MCP integration for Dwork development workspaces"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Hayyan Hami" }]
+keywords = ["mcp", "dwork", "development", "workspace", "docker"]
+dependencies = []
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development",
+]
+
+[project.scripts]
+dwork-mcp = "dwork_mcp:main"
+
+[project.urls]
+Homepage = "https://github.com/hayyaun/dwork/tree/main/integrations/mcp"
+Repository = "https://github.com/hayyaun/dwork"
+Issues = "https://github.com/hayyaun/dwork/issues"
+
+[tool.setuptools]
+py-modules = ["dwork_mcp"]
+
+[tool.setuptools.dynamic]
+version = {attr = "dwork_mcp.VERSION"}

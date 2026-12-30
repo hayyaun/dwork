@@ -587,3 +587,4 @@ this API; never scrape formatted tables as a substitute or add unattended approv
 - `dwork list --json --metrics` is an optional read-only container-only sample. Keep the ordinary inventory fast and load resource usage separately.
 - Explicit named `up` and `switch` accept `--confirm-plan`; the former leaves other workspaces running. The private frontend prompt/reply JSON channel is only for presenting actual consent requests, not unattended approval.
 - Kitty `window: current` reuses a dedicated private Dwork window, not arbitrary existing user terminals.
+- The optional VS Code, MCP, Raycast, tray and Noctalia clients use the same CLI contract. Preview and read-only tools grant no permission to mutate; present real, fresh CLI confirmations or hand over to the interactive CLI. Do not infer native Windows CLI support from WSL integration.

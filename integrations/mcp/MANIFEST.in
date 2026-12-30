@@ -1,0 +1,5 @@
+include README.md
+include LICENSE
+include server.json
+include server.py
+include test_server.py

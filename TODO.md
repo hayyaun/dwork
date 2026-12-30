@@ -118,6 +118,22 @@
 - [x] Make native startup enable/status/disable and the tray menu checkbox easy to discover, document an optional manual Windows Startup-folder shortcut with explicit WSL arguments/UNC caveats, and explain that install.sh treats installation and startup as separate choices.
 - [ ] Consider app-managed opt-in Windows login startup after native tray/terminal verification, with explicit target preferences and protected ownership of startup entries. Manual OS shortcut setup is documented; no Windows autostart API was added.
 
+## Optional integrations
+
+- [x] Add an independent local VS Code extension with read-only workspace inventory,
+  explicit named lifecycle commands, fresh CLI confirmations, and a switch/open
+  workflow. Keep the executable choice outside repository settings.
+- [x] Add a local stdio MCP server with typed read tools, bounded configured discovery,
+  redacted dry-run summaries and manual terminal handoff. No unattended mutations.
+- [x] Add a standalone macOS Raycast extension with a native workspace list and
+  explicit CLI operation/consent view.
+- [ ] Verify the VS Code extension on macOS and Remote WSL, and Raycast in its native
+  macOS host. Headless checks do not prove native graphical behavior.
+- [ ] Evaluate publication of VS Code and Raycast extensions and MCP packaging after
+  testing and user review; keep each release independent of the CLI.
+- [ ] Evaluate optional MCP lifecycle operations only where a genuine human-mediated
+  client can present Dwork's current plan and answer its exact fresh prompt safely.
+
 ## Host services
 
 - [x] Add an extensible driver boundary, explicit project-owned systemd user units,

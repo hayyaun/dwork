@@ -1,0 +1,169 @@
+{
+  "name": "dwork",
+  "displayName": "Dwork Workspaces",
+  "icon": "media/dwork.png",
+  "description": "Observe, preview and switch Dwork development workspaces from VS Code.",
+  "version": "0.1.1",
+  "publisher": "hayyaun",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hayyaun/dwork.git",
+    "directory": "integrations/vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:dwork.workspaces"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Dwork starts and stops local development workloads."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/client.js && node --check src/extension.js"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Dwork",
+      "properties": {
+        "dwork.executable": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the host Dwork executable. Leave empty to discover it on PATH or in ~/.local/bin."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dwork",
+          "title": "Dwork",
+          "icon": "media/dwork.svg"
+        }
+      ]
+    },
+    "views": {
+      "dwork": [
+        {
+          "id": "dwork.workspaces",
+          "name": "Workspaces"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "dwork.workspaces",
+        "contents": "No registered workspaces. Register a project with the Dwork CLI, then refresh.\n[Refresh](command:dwork.refresh)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "dwork.refresh",
+        "title": "Refresh Workspaces",
+        "category": "Dwork",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dwork.switch",
+        "title": "Switch Workspace",
+        "category": "Dwork",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "dwork.start",
+        "title": "Start Workspace",
+        "category": "Dwork",
+        "icon": "$(play)"
+      },
+      {
+        "command": "dwork.stop",
+        "title": "Stop Workspace",
+        "category": "Dwork",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "dwork.preview",
+        "title": "Preview Workspace Action",
+        "category": "Dwork",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "dwork.open",
+        "title": "Open Workspace Folder",
+        "category": "Dwork",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "dwork.showOutput",
+        "title": "Show Dwork Output",
+        "category": "Dwork"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "dwork.refresh",
+          "when": "view == dwork.workspaces",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "dwork.switch",
+          "when": "view == dwork.workspaces && viewItem == dwork.workspace",
+          "group": "inline@1"
+        },
+        {
+          "command": "dwork.start",
+          "when": "view == dwork.workspaces && viewItem == dwork.workspace",
+          "group": "dwork@1"
+        },
+        {
+          "command": "dwork.stop",
+          "when": "view == dwork.workspaces && viewItem == dwork.workspace",
+          "group": "dwork@2"
+        },
+        {
+          "command": "dwork.preview",
+          "when": "view == dwork.workspaces && viewItem == dwork.workspace",
+          "group": "dwork@3"
+        },
+        {
+          "command": "dwork.open",
+          "when": "view == dwork.workspaces && viewItem == dwork.workspace",
+          "group": "dwork@3"
+        }
+      ]
+    }
+  },
+  "homepage": "https://github.com/hayyaun/dwork/tree/main/integrations/vscode",
+  "bugs": {
+    "url": "https://github.com/hayyaun/dwork/issues"
+  },
+  "keywords": [
+    "workspace",
+    "docker",
+    "docker-compose",
+    "development-environment",
+    "project-switcher",
+    "host-services",
+    "dwork"
+  ]
+}

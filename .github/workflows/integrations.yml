@@ -1,0 +1,48 @@
+name: Integration verification
+
+on:
+  pull_request:
+    paths:
+      - 'integrations/**'
+      - 'lib/**'
+      - 'schemas/**'
+      - '.github/workflows/integrations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/**'
+      - 'lib/**'
+      - 'schemas/**'
+      - '.github/workflows/integrations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapters:
+    name: Optional integrations (headless)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: MCP stdio protocol tests
+        run: python -B -m unittest discover -s integrations/mcp -p 'test_*.py' -v
+      - name: VS Code transport and command tests
+        working-directory: integrations/vscode
+        run: |
+          npm run check
+          npm test
+      - name: Raycast type and transport tests
+        working-directory: integrations/raycast
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm test

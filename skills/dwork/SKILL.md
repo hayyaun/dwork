@@ -47,6 +47,8 @@ Check the installed package version or source tag before using them with an
 older installation; updating the skill alone does not update dwork.
 The independent [Noctalia companion](https://github.com/hayyaun/dwork/blob/main/integrations/noctalia/dwork/README.md) is in development; do not claim catalog availability until published. Its opt-in IPC preserves the same live Dwork confirmations. Reject malformed or oversized requests without retrying mutations; use the correlated error or query operation status before another action.
 
+Optional [VS Code, MCP and Raycast integrations](https://github.com/hayyaun/dwork/tree/main/integrations) are independent clients. Check availability and the installed version before using them; they are not installed with the CLI. Agents should continue to read `dwork.yml` guidance here, inspect plans and never treat an MCP tool argument or a previous approval as fresh lifecycle consent.
+
 Stopping outgoing tracked commands during switches is available in 0.4.0+;
 verify the installed runtime includes this behavior before promising it.
 CLI 0.7.0 adds optional `host_services` for explicit Linux user systemd
