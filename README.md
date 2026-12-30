@@ -26,7 +26,16 @@ The 0.7.0 CLI adds an optional frontend protocol, read-only scan results, contai
 resource metrics, Kitty support, and explicit Linux user systemd Host Services. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
 is an example of a separate graphical frontend. An independent [Dwork plugin for Noctalia](integrations/noctalia/dwork/README.md) with an opt-in versioned IPC adapter is in development; it rejects malformed requests without launching Dwork. No GUI is required to use dwork.
 
-Optional source [integrations](integrations/README.md) include [VS Code](integrations/vscode/README.md), [MCP](integrations/mcp/README.md), and [Raycast](integrations/raycast/README.md). Each uses Dwork’s existing CLI contracts and has its own setup; none is installed automatically.
+## Optional integrations
+
+Install [Dwork CLI 0.7.0 or newer](#install) first, then choose the clients you need.
+These integrations are installed separately; none is required by the CLI.
+
+- **Editor:** Dwork Workspaces — [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hayyaun.dwork) · [Open VSX](https://open-vsx.org/extension/hayyaun/dwork) · [Setup and usage](integrations/vscode/README.md).
+- **AI tools:** Dwork MCP (read-only discovery and planning) — [PyPI](https://pypi.org/project/dwork-mcp/) · [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.hayyaun%2Fdwork) · [Client setup](integrations/mcp/README.md).
+- **Desktop:** [Noctalia](integrations/noctalia/dwork/README.md) (community submission pending) and [Raycast](integrations/raycast/README.md) (macOS source preview, not yet in the Store).
+
+[All integrations and platform requirements](integrations/README.md).
 
 ## Install
 

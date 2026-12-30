@@ -20,6 +20,14 @@ The extension searches absolute entries on the host's PATH and
 Settings** (`dwork.executable`); per-project settings cannot choose the host
 executable.
 
+## Install
+
+Install **Dwork Workspaces** (`hayyaun.dwork`) from the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hayyaun.dwork)
+or [Open VSX](https://open-vsx.org/extension/hayyaun/dwork), or search for
+`hayyaun.dwork` in your editor's Extensions view. The Dwork CLI must already
+be installed on the extension host (inside WSL when using a WSL window).
+
 ## Usage
 
 The Activity Bar and extension listing use the project’s existing Dwork logo.

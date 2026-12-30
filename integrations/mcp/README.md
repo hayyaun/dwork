@@ -16,9 +16,11 @@ when the client closes its stdin.
 
 ## Install and connect a client
 
-Dwork MCP is published separately from the Dwork CLI. Install the
-[Dwork CLI](https://github.com/hayyaun/dwork) first. Once this MCP package
-is published, run it without a persistent installation using:
+Dwork MCP is published separately from the Dwork CLI on
+[PyPI](https://pypi.org/project/dwork-mcp/) and listed in the
+[MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.hayyaun%2Fdwork)
+as `io.github.hayyaun/dwork`. Install [Dwork CLI 0.7.0+](https://github.com/hayyaun/dwork#install)
+first. Run the package without a persistent installation using:
 
 ```sh
 uvx dwork-mcp==0.1.0 --dwork /absolute/path/to/dwork-cli
