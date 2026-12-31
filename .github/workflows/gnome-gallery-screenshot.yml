@@ -1,0 +1,109 @@
+name: GNOME gallery screenshot (isolated)
+on:
+  push:
+    branches: [test/gnome-gallery-screenshot]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gnome-gallery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install GNOME Shell and virtual display on disposable runner
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gnome-shell gnome-session-bin gnome-settings-daemon dbus-x11 xvfb x11-utils xdotool imagemagick tesseract-ocr libgl1-mesa-dri python3-venv libglib2.0-bin
+          gnome-shell --version
+      - name: Install Dwork and retrieve exact submitted extension ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dwork-gallery-venv"
+          "$RUNNER_TEMP/dwork-gallery-venv/bin/pip" install .
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18347667627/zip" > "$RUNNER_TEMP/integration.zip"
+          echo "2f853696ca0a1a616f2c6d3dafa8b44a7b0fdbedb2e3135efeaa66545c317ac2  $RUNNER_TEMP/integration.zip" | sha256sum -c
+          mkdir -p integrations/gnome/dist
+          unzip -j "$RUNNER_TEMP/integration.zip" "*dwork@hayyaun.github.io.shell-extension.zip" -d integrations/gnome/dist
+          zip=integrations/gnome/dist/dwork@hayyaun.github.io.shell-extension.zip
+          echo "afdcb989d5f7722c75c3654292ddc3ee68c1c20f2ec5f2fdcabc2a00d1a9b951  $zip" | sha256sum -c
+      - name: Capture real menu with registered synthetic demo projects
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/gallery-output"
+          export OUTPUT="$GITHUB_WORKSPACE/gallery-output"
+          export HOME="$RUNNER_TEMP/dwork-gallery-home"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/dwork-gallery-runtime"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          export XDG_DATA_HOME="$HOME/.local/share"
+          export XDG_STATE_HOME="$HOME/.local/state"
+          export XDG_CACHE_HOME="$HOME/.cache"
+          mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export PATH="$RUNNER_TEMP/dwork-gallery-venv/bin:$PATH"
+          export DISPLAY=:99
+          export XDG_SESSION_TYPE=x11
+          export XDG_CURRENT_DESKTOP=GNOME
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export GDK_BACKEND=x11
+          export MUTTER_DEBUG_DUMMY_MODE_SPECS=1600x1000
+          ext="$XDG_DATA_HOME/gnome-shell/extensions/dwork@hayyaun.github.io"
+          mkdir -p "$ext"
+          unzip -q "$GITHUB_WORKSPACE/integrations/gnome/dist/dwork@hayyaun.github.io.shell-extension.zip" -d "$ext"
+          glib-compile-schemas --strict "$ext/schemas"
+          for project in Atlas Studio Notebook; do
+            dir="$HOME/Projects/$project"
+            mkdir -p "$dir"
+            printf 'version: 1\nname: %s\ncompose:\n  enabled: false\n' "$project" > "$dir/dwork.yml"
+            (cd "$dir" && dwork register "$project")
+          done
+          dwork list --json > "$OUTPUT/inventory.json"
+          Xvfb :99 -screen 0 1600x1000x24 +extension GLX -noreset > "$OUTPUT/xvfb.log" 2>&1 &
+          xvfb_pid=$!
+          trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do xdpyinfo >/dev/null 2>&1 && break; sleep 1; done
+          xdpyinfo >/dev/null
+          dbus-run-session -- bash -eu <<'SESSION'
+          gsettings set org.gnome.shell disable-user-extensions false
+          gsettings set org.gnome.shell enabled-extensions "['dwork@hayyaun.github.io']"
+          gnome-shell --x11 --replace > "$OUTPUT/gnome-shell.log" 2>&1 &
+          shell_pid=$!
+          trap 'kill "$shell_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if gnome-extensions info dwork@hayyaun.github.io > "$OUTPUT/extension-info.txt" 2>&1; then
+              grep -Eq 'ACTIVE|ENABLED' "$OUTPUT/extension-info.txt" && break
+            fi
+            kill -0 "$shell_pid"
+            sleep 1
+          done
+          gnome-extensions info dwork@hayyaun.github.io | tee "$OUTPUT/extension-info.txt"
+          xdotool key Escape
+          import -window root "$OUTPUT/desktop.png"
+          # Only publish a capture if the real extension menu shows actual demo inventory.
+          # Try panel coordinates in this fixed, disposable X display; inspect each capture.
+          for x in $(seq 1550 -12 1250); do
+            xdotool mousemove "$x" 13 click 1
+            sleep 1
+            import -window root "$OUTPUT/candidate.png"
+            tesseract "$OUTPUT/candidate.png" stdout --psm 11 2>/dev/null > "$OUTPUT/candidate.txt"
+            if grep -qi 'Dwork' "$OUTPUT/candidate.txt" && grep -Eqi '(Atlas|Studio|Notebook)' "$OUTPUT/candidate.txt"; then
+              cp "$OUTPUT/candidate.png" "$OUTPUT/gnome-menu.png"
+              cp "$OUTPUT/candidate.txt" "$OUTPUT/gnome-menu.txt"
+              exit 0
+            fi
+            xdotool key Escape
+          done
+          echo "No verified Dwork panel screenshot; inspect diagnostics." >&2
+          exit 1
+          SESSION
+      - name: Upload isolated screenshot and diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gnome-gallery
+          path: gallery-output/
+          retention-days: 3
+          if-no-files-found: warn
