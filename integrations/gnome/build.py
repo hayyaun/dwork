@@ -29,7 +29,8 @@ def main():
         for name in [*SOURCES, SCHEMA]:
             (stage / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, stage / name)
-        subprocess.run(["glib-compile-schemas", "--strict", str(stage / "schemas")], check=True)
+        # GNOME Shell 44+ compiles schemas during extension installation.
+        subprocess.run(["glib-compile-schemas", "--strict", "--dry-run", str(stage / "schemas")], check=True)
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as package:
             for path in sorted(stage.rglob("*")):
                 if path.is_file():

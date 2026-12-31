@@ -172,7 +172,7 @@ All clients are optional and installed independently of Dwork CLI 0.7.0+.
 | **[Desktop tray](docs/companion/README.md)** | Switch saved workspaces from your system tray | [Install](#optional-tray-companion) |
 | **[Noctalia](integrations/noctalia/dwork/README.md)** | Desktop workspace panel and opt-in IPC | [Community submission pending](https://github.com/noctalia-dev/community-plugins/discussions/2017) |
 | **[Raycast](integrations/raycast/README.md)** | Workspace actions from the macOS launcher | Source preview; not in the Store yet |
-| **[JetBrains](integrations/jetbrains/README.md)** | IDE workspace tool window | Source preview; SDK build and Marketplace submission pending |
+| **[JetBrains](integrations/jetbrains/README.md)** | IDE workspace tool window | Source preview; IDEA 2026.2/2026.3 builds and Plugin Verifier passed; native smoke test and Marketplace submission pending |
 | **[Neovim](integrations/neovim/README.md)** | Native workspace picker and CLI terminal | Source preview |
 | **[KDE / KRunner](integrations/kde/README.md)** | Search registered workspaces from Plasma | Source preview |
 | **[GNOME Shell](integrations/gnome/README.md)** | Workspace panel menu | Source preview |
