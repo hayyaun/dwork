@@ -11,17 +11,20 @@ policy. It invokes the local Dwork CLI.
 
 - A local Linux or macOS JetBrains IDE, with a trusted project.
 - Dwork CLI 0.7.0+ installed on the same host as the IDE.
-- Development SDK: IntelliJ IDEA Community 2024.3.6 (build family 243), Java
-  21 and Gradle 8.14.3. The initial descriptor deliberately restricts the
-  supported IDE build family until Plugin Verifier and native UI tests allow
-  its compatibility range to be extended. Other JetBrains products
-  (PyCharm, WebStorm, GoLand, etc.) and newer IDE releases require verification.
+- Development SDK: IntelliJ IDEA 2026.2.7 (build 262.13339.17),
+  Java 25, Gradle 9.9.4 and IntelliJ Platform Gradle Plugin 2.20.1.
+  The candidate compatibility range is 262.13339.17–263.*; the verifier
+  targets the current and previous stable IDE releases (2026.3.2 and 2026.2.7).
+  This range is a build target, not a claim of completed compatibility testing.
+  Other JetBrains products (PyCharm, WebStorm, GoLand, etc.) and future IDE
+  releases require their own verification. See the official [build-number
+  reference](https://plugins.jetbrains.com/docs/intellij/build-number-ranges.html).
 - Native Windows, Gateway/remote development and split mode are not supported
   by this source preview. It does not install Dwork or any runtime on the host.
 
 ## Build and install locally
 
-In this directory, after installing a JDK 21 and Gradle 8.14.3:
+In this directory, after installing a JDK 25 and Gradle 9.9.4:
 
 ```sh
 # The real CLI regression test uses an isolated registry and needs PyYAML.
@@ -30,7 +33,7 @@ gradle --no-daemon test buildPlugin
 gradle --no-daemon verifyPlugin
 ```
 
-Gradle downloads the pinned IntelliJ SDK; use a development machine or CI
+Gradle downloads the pinned IntelliJ SDK and both target IDEs for verification; use a development machine or CI
 runner with sufficient disk space and memory. The plugin archive appears
 under `build/distributions/`. A full IDE build and Plugin Verifier must pass
 before distributing it as compatible. To try an archive, choose **Settings →

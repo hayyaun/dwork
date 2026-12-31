@@ -1,6 +1,6 @@
 package io.github.hayyaun.dwork.jetbrains;
 
-import com.intellij.ide.impl.TrustedProjects;
+import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.ide.impl.ProjectUtil;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
@@ -139,7 +139,7 @@ public final class DworkToolWindowFactory implements ToolWindowFactory, DumbAwar
         }
 
         private boolean canRun() {
-            return alive() && supported() && TrustedProjects.isTrusted(project);
+            return alive() && supported() && TrustedProjects.isProjectTrusted(project);
         }
 
         private void onUi(Runnable action) {

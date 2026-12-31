@@ -1,6 +1,8 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+
 plugins {
     java
-    id("org.jetbrains.intellij.platform") version "2.9.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = "io.github.hayyaun.dwork"
@@ -13,30 +15,34 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2024.3.6")
+        // Build against the previous stable IDE, verify against both current
+        // stable releases rather than claiming untested future compatibility.
+        intellijIdea("2026.2.7")
         pluginVerifier()
     }
-    // Gson ships with the target platform. Keep the plugin distribution free
-    // from a second copy; protocol unit tests also run outside the IDE.
+    // Gson ships with the target platform; avoid packaging a duplicate.
     compileOnly("com.google.code.gson:gson:2.11.0")
     testImplementation("com.google.code.gson:gson:2.11.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 
-java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
 
 intellijPlatform {
-    pluginVerification { ides { current() } }
+    buildSearchableOptions = false
+    pluginVerification {
+        ides {
+            current()
+            create(IntelliJPlatformType.IntellijIdea, "2026.3.2")
+        }
+    }
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "243"
-            untilBuild = "243.*" // widen only after Plugin Verifier / IDE smoke tests
+            sinceBuild = "262.13339.17" // IntelliJ IDEA 2026.2.7, the pinned SDK
+            untilBuild = "263.*" // release candidate; verify the stated range before publication
         }
     }
 }
 
-tasks {
-    test { useJUnitPlatform() }
-    buildSearchableOptions { enabled = false }
-}
+tasks.test { useJUnitPlatform() }
