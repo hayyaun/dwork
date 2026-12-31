@@ -4,6 +4,20 @@ This reference ships with the dwork skill for use in the user's project.
 It describes configuration version 1. Full upstream documentation:
 https://github.com/hayyaun/dwork/blob/main/docs/configuration/README.md
 
+## Contents
+
+- [File and field rules](#file-and-field-rules)
+- [Compose and registry lifecycle](#compose)
+- [Reusable named groups](#reusable-named-groups)
+- [Terminal tasks](#terminal-tasks)
+- [Health prerequisites](#health-prerequisites)
+- [Browser URLs and HTTP readiness](#browser-urls-and-http-readiness)
+- [Workspace icon](#workspace-icon-development-source)
+- [Host services](#host-services-070)
+- [Examples](#example-host-only-frontend)
+- [Preview and diagnostics](#preview)
+- [Tray and JSON observations](#optional-tray-and-json-observations)
+
 ## File and field rules
 
 Shell completion is separate from YAML editor completion. Updated native package
@@ -73,6 +87,8 @@ Only these top-level fields are supported:
 - `compose`: optional mapping; Compose is enabled by default.
 - `terminals`: optional list of terminal tasks, default `[]`.
 - `browsers`: optional list of browser URLs, default `[]`.
+- `host_services`: optional explicit project-owned Linux user systemd services (CLI 0.7.0+).
+- `display`: optional presentation-only metadata on development source; verify support before use.
 
 `dwork.yml` may describe a personal workspace rather than shared project setup.
 Consider `/dwork.yml` in the root `.gitignore` (or the actual nested path) with
@@ -587,4 +603,4 @@ this API; never scrape formatted tables as a substitute or add unattended approv
 - `dwork list --json --metrics` is an optional read-only container-only sample. Keep the ordinary inventory fast and load resource usage separately.
 - Explicit named `up` and `switch` accept `--confirm-plan`; the former leaves other workspaces running. The private frontend prompt/reply JSON channel is only for presenting actual consent requests, not unattended approval.
 - Kitty `window: current` reuses a dedicated private Dwork window, not arbitrary existing user terminals.
-- The optional VS Code, MCP, Raycast, tray and Noctalia clients use the same CLI contract. Preview and read-only tools grant no permission to mutate; present real, fresh CLI confirmations or hand over to the interactive CLI. Do not infer native Windows CLI support from WSL integration.
+- Optional editor, desktop, terminal, CI, MCP and agent integrations use the same CLI contract; CI validation is read-only. Preview and read-only tools grant no permission to mutate; present real, fresh CLI confirmations or hand over to the interactive CLI. Do not infer native Windows CLI support from WSL integration.

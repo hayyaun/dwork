@@ -28,6 +28,8 @@ For concise walkthroughs, see [Get started](../../README.md#get-started) and
 
 ## Install for your agents
 
+The canonical dwork skill is listed in [skills.sh](https://www.skills.sh/hayyaun/dwork/dwork). Its concise workflow refers to bundled configuration and runtime guides only when needed.
+
 With Node.js 22.20 or newer and npm/npx, run:
 
 ```sh
@@ -122,7 +124,7 @@ newly installed skill is missing, start a new session or reload the agent as
 its documentation recommends.
 
 The agent checks commands, directories, services, health prerequisites, and any
-requested browser URLs. When dwork is available, it runs `dwork --dry-run` and
+requested browser URLs. When dwork is available, it runs `dwork validate` and `dwork --dry-run` and
 reports missing prerequisites
 instead of installing dependencies or starting the workspace. Review its YAML
 and dry-run warnings, then run `dwork` yourself when ready. A normal invocation

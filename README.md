@@ -156,7 +156,7 @@ Then ask: **"Use the dwork skill to create dwork.yml for this project."**
 
 The skill inspects your existing commands and Compose services. Review the
 generated configuration and activation plan before starting anything.
-[Agent setup and usage](docs/skills/README.md).
+[Agent setup and usage](docs/skills/README.md) · [Browse on skills.sh](https://www.skills.sh/hayyaun/dwork/dwork).
 
 ## Optional integrations
 
