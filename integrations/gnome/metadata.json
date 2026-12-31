@@ -1,0 +1,8 @@
+{
+  "uuid": "dwork@hayyaun.github.io",
+  "name": "Dwork Workspaces",
+  "description": "Browse registered development workspaces and review Dwork lifecycle plans from the GNOME panel. Requires a separately installed Dwork CLI.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.dwork",
+  "url": "https://github.com/hayyaun/dwork/tree/main/integrations/gnome"
+}

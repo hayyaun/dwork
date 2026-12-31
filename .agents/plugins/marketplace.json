@@ -1,0 +1,20 @@
+{
+  "name": "hayyaun-dwork",
+  "interface": {
+    "displayName": "Dwork"
+  },
+  "plugins": [
+    {
+      "name": "dwork",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

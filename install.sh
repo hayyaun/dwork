@@ -23,6 +23,7 @@ Existing make install environment options are also supported.
 TRAY=1 requires VENV=1 and native Linux/macOS; WSL uses the portable Windows app.
 The tray is never launched and login startup is never enabled by installation.
 No sudo is used and shell startup files are not edited.
+The optional agent skill install command is displayed after successful user installation.
 EOF
         exit 0
     fi
@@ -87,3 +88,8 @@ git clone --depth 1 --branch main -- https://github.com/hayyaun/dwork.git "$work
     cd "$workdir/source"
     make install "PYTHON=$python" "PREFIX=$prefix"
 )
+
+if [ -z "${DESTDIR:-}" ]; then
+    printf '\nOptional: install the Dwork skill for your coding agents (requires Node.js 22.20+ and npm):\n'
+    printf '  npx skills add hayyaun/dwork --skill dwork -g\n'
+fi

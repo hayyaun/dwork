@@ -1,0 +1,57 @@
+name: Verify action
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test adapter
+        run: python3 -m unittest discover -s tests -v
+      - name: Create validation fixtures
+        run: |
+          mkdir -p .fixtures/{host,compose,invalid}
+          cat > .fixtures/host/dwork.yml <<'YAML'
+          version: 1
+          compose:
+            enabled: false
+          terminals:
+            - command: [touch, executed]
+              cwd: .
+          YAML
+          cat > .fixtures/compose/dwork.yml <<'YAML'
+          version: 1
+          compose:
+            enabled: true
+            files: [compose.yml]
+            services: [db]
+          YAML
+          cat > .fixtures/compose/compose.yml <<'YAML'
+          services:
+            db:
+              image: postgres:16
+          YAML
+          cp .fixtures/compose/compose.yml .fixtures/invalid/compose.yml
+          sed 's/services: \[db\]/services: [missing]/' .fixtures/compose/dwork.yml > .fixtures/invalid/dwork.yml
+      - name: Validate passing fixtures with published Dwork wheel
+        uses: ./
+        with:
+          directories: |
+            .fixtures/host
+            .fixtures/compose
+      - name: Reject a missing service
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          directories: .fixtures/invalid
+      - name: Confirm failed validation and no command execution
+        env:
+          INVALID_OUTCOME: ${{ steps.invalid.outcome }}
+        run: |
+          test "$INVALID_OUTCOME" = failure
+          test ! -e .fixtures/host/executed

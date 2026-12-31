@@ -28,7 +28,7 @@ For concise walkthroughs, see [Get started](../../README.md#get-started) and
 
 ## Install for your agents
 
-The canonical dwork skill is listed in [skills.sh](https://www.skills.sh/hayyaun/dwork/dwork). Its concise workflow refers to bundled configuration and runtime guides only when needed.
+The canonical dwork skill is listed in [skills.sh](https://www.skills.sh/hayyaun/dwork/dwork). Its concise workflow loads bundled configuration and runtime references only when needed. The shell CLI installer prints the optional skill install command after success without executing it. For local Claude Code and Codex plugin packages, including the optional MCP interface, see [Agent plugins](../../integrations/agents/README.md). Installing either package does not authorize workspace activation.
 
 With Node.js 22.20 or newer and npm/npx, run:
 

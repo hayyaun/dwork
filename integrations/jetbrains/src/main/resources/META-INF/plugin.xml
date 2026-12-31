@@ -1,0 +1,14 @@
+<idea-plugin>
+    <id>io.github.hayyaun.dwork</id>
+    <name>Dwork Workspaces</name>
+    <vendor url="https://github.com/hayyaun/dwork">Hayyaun</vendor>
+    <description><![CDATA[Manage registered Dwork development workspaces from the IDE. Browse workspace status, preview CLI plans, and confirm named Start, Stop and Switch operations without duplicating Dwork's lifecycle engine. Requires Dwork CLI 0.7.0+ on the local Linux or macOS host.]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable id="io.github.hayyaun.dwork.settings" parentId="tools"
+                                 displayName="Dwork Workspaces"
+                                 instance="io.github.hayyaun.dwork.jetbrains.DworkConfigurable"/>
+        <toolWindow id="Dwork" anchor="right" icon="/icons/dwork.svg"
+                    factoryClass="io.github.hayyaun.dwork.jetbrains.DworkToolWindowFactory"/>
+    </extensions>
+</idea-plugin>

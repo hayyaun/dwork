@@ -35,7 +35,7 @@ companion 0.2.3 accepts CLI versions 0.4.x through 0.7.x.
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/hayyaun/dwork/main/install.sh)"
 ```
 
-This installs the latest source from `main`. The [bootstrap script](../../install.sh) checks Git, Make, and
+This installs the latest source from `main`. After a successful user installation, it prints the optional agent skill install command; Node.js, npm and the skill are not installed automatically. The [bootstrap script](../../install.sh) checks Git, Make, and
 Python, clones into a temporary directory, and runs the existing `make install`
 target. It removes the temporary checkout on success or failure. The installed
 command does not depend on that checkout. System dependencies and the optional

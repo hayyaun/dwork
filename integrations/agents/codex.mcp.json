@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dwork": {
+      "type": "stdio",
+      "command": "dwork-mcp",
+      "args": []
+    }
+  }
+}

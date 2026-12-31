@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dwork" path="/org/gnome/shell/extensions/dwork/">
+    <key name="executable" type="s">
+      <default>''</default>
+      <summary>Dwork executable</summary>
+      <description>Absolute path to a local Dwork executable; empty uses automatic discovery.</description>
+    </key>
+  </schema>
+</schemalist>

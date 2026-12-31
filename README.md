@@ -70,6 +70,8 @@ No `sudo` or shell sourcing is required. If `~/.local/bin` is missing from
 3.13+ on macOS). Container workspaces also need Docker and Docker Compose;
 terminal tasks need a [supported terminal](docs/terminals/README.md).
 
+The shell installer also prints the optional [agent skill install command](#let-your-coding-agent-set-it-up) after success; it does not install the skill or Node.js.
+
 [Inspect the installer](install.sh) · [Installation guide](docs/installation/README.md)
 · [v0.7.0 release packages](https://github.com/hayyaun/dwork/releases/tag/v0.7.0)
 
@@ -170,6 +172,14 @@ All clients are optional and installed independently of Dwork CLI 0.7.0+.
 | **[Desktop tray](docs/companion/README.md)** | Switch saved workspaces from your system tray | [Install](#optional-tray-companion) |
 | **[Noctalia](integrations/noctalia/dwork/README.md)** | Desktop workspace panel and opt-in IPC | [Community submission pending](https://github.com/noctalia-dev/community-plugins/discussions/2017) |
 | **[Raycast](integrations/raycast/README.md)** | Workspace actions from the macOS launcher | Source preview; not in the Store yet |
+| **[JetBrains](integrations/jetbrains/README.md)** | IDE workspace tool window | Source preview; SDK build and Marketplace submission pending |
+| **[Neovim](integrations/neovim/README.md)** | Native workspace picker and CLI terminal | Source preview |
+| **[KDE / KRunner](integrations/kde/README.md)** | Search registered workspaces from Plasma | Source preview |
+| **[GNOME Shell](integrations/gnome/README.md)** | Workspace panel menu | Source preview |
+| **[tmux](integrations/tmux/README.md)** | Workspace picker from a terminal session | Source preview |
+| **[GitHub Actions](integrations/github-action/README.md)** | Validate configuration in CI without starting services | [Standalone source](https://github.com/hayyaun/dwork-validate-action); Marketplace pending |
+| **[Agent plugins](integrations/agents/README.md)** | Claude Code and Codex plugin packaging, skill and local MCP | Source install; directory publication subject to approval |
+| **[Agent skill](docs/skills/README.md)** | Project configuration guidance across coding agents | [skills.sh](https://www.skills.sh/hayyaun/dwork/dwork) |
 
 Dwork remains the lifecycle engine: the CLI owns confirmations, locks and
 scope checks. The independent [Shipyard prototype](https://github.com/hayyaun/shipyard)

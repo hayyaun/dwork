@@ -131,6 +131,13 @@
   macOS host. Headless checks do not prove native graphical behavior.
 - [ ] Evaluate publication of VS Code and Raycast extensions and MCP packaging after
   testing and user review; keep each release independent of the CLI.
+- [x] Prepare source previews for JetBrains, Neovim, tmux, KDE/KRunner, GNOME Shell,
+  and GitHub Action, keeping Dwork as the authority for consent and lifecycle.
+- [x] Package the canonical skill and read-only MCP for local Claude Code and Codex
+  marketplaces; verify skills.sh listing.
+- [ ] Complete the hosted SDK/desktop/terminal/Action verification and native UI
+  smoke tests; submit each eligible preview to its marketplace only after testing.
+  Claude/OpenAI local MCP directory publication needs eligibility review.
 - [ ] Evaluate optional MCP lifecycle operations only where a genuine human-mediated
   client can present Dwork's current plan and answer its exact fresh prompt safely.
 

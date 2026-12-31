@@ -1,0 +1,33 @@
+{
+  "name": "dwork",
+  "version": "0.1.0",
+  "description": "Configure Dwork development workspaces, inspect local status, and preview lifecycle plans without applying them.",
+  "author": {
+    "name": "Hayyan Hami",
+    "url": "https://github.com/hayyaun"
+  },
+  "homepage": "https://github.com/hayyaun/dwork/tree/main/integrations/agents",
+  "repository": "https://github.com/hayyaun/dwork",
+  "license": "MIT",
+  "keywords": [
+    "development",
+    "workspaces",
+    "docker",
+    "mcp"
+  ],
+  "mcpServers": {
+    "dwork": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "-B",
+        "${CLAUDE_PLUGIN_ROOT}/integrations/mcp/server.py"
+      ]
+    }
+  },
+  "displayName": "Dwork",
+  "icon": "./integrations/vscode/media/dwork.png",
+  "documentationUrl": "https://github.com/hayyaun/dwork/tree/main/integrations/agents",
+  "supportUrl": "https://github.com/hayyaun/dwork/issues",
+  "privacyPolicyUrl": "https://github.com/hayyaun/dwork/blob/main/integrations/agents/privacy.md"
+}

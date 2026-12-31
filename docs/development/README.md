@@ -255,7 +255,10 @@ python3 -B -m unittest discover -s integrations/mcp -p 'test_*.py' -v
 (cd integrations/raycast && npm ci && npm run typecheck && npm test)
 ```
 
-The integration workflow uses one Linux runner and does not launch real workloads.
+The integration workflows additionally run Neovim and tmux isolated terminal
+smokes, KRunner D-Bus tests, GJS bridge and package tests, Action validation,
+and local agent-plugin packaging regressions. JetBrains has a separate SDK
+build/verifier lane. They do not start real project workloads.
 These test and type checks do not replace native VS Code/WSL and macOS Raycast
 UI smoke testing. See the [integration index](../../integrations/README.md).
 

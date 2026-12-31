@@ -34,7 +34,7 @@ public Homebrew tap is available. Do not install by default. The curl installer
 clones current main and invokes make install in a temporary directory; it requires
 curl, Git, Make and Python with venv/pip (3.10+ on Linux/WSL2 and 3.13+ on macOS).
 It supports PREFIX and PYTHON, leaves shell startup files alone, and deletes its
-temporary checkout. Uninstall from a fresh/existing checkout with the same prefix.
+temporary checkout. After a successful regular install it prints the optional skill install command; it never runs npm or installs Node.js. Uninstall from a fresh/existing checkout with the same prefix.
 Git is needed by source installation and package regression tests, not by the
 installed wheel/native CLI at runtime.
 

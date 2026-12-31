@@ -1,0 +1,15 @@
+{
+  "name": "hayyaun-dwork",
+  "owner": {
+    "name": "Hayyan Hami",
+    "url": "https://github.com/hayyaun"
+  },
+  "description": "Local Dwork developer workspace tools.",
+  "plugins": [
+    {
+      "name": "dwork",
+      "source": "./",
+      "description": "Dwork skill and read-only local MCP workspace tools."
+    }
+  ]
+}

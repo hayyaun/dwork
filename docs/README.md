@@ -15,7 +15,7 @@
 - [Publish packages](publishing/README.md)
 - [Optional tray companion](companion/README.md)
 - [Read-only JSON status interface](json/README.md)
-- [Optional integrations: Noctalia, VS Code, MCP, Raycast](../integrations/README.md)
+- [Optional integrations and agent plugins](../integrations/README.md)
 - [Develop and test](development/README.md)
 - [Introduce dwork](promotion/README.md)
 - [Preview, maintain, and publish the landing website](website/README.md)

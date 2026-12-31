@@ -1,0 +1,32 @@
+name: Dwork Validate
+description: Validate Dwork workspace configuration and Compose references without running workloads.
+author: hayyaun
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  directories:
+    description: One workspace directory per line, relative to the checked-out repository.
+    required: false
+    default: "."
+  diagnostics:
+    description: Include raw CLI diagnostics in logs (trusted configurations only).
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      id: python
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      with:
+        python-version: '3.12'
+    - name: Validate Dwork workspace configuration
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        DWORK_PYTHON: ${{ steps.python.outputs.python-path }}
+        DWORK_ACTION_PATH: ${{ github.action_path }}
+        DWORK_DIRECTORIES: ${{ inputs.directories }}
+        DWORK_DIAGNOSTICS: ${{ inputs.diagnostics }}
+      run: bash "$DWORK_ACTION_PATH/run.sh"

@@ -1,0 +1,41 @@
+{
+  "name": "dwork",
+  "version": "0.1.0",
+  "description": "Configure Dwork development workspaces, inspect local status, and preview lifecycle plans without applying them.",
+  "author": {
+    "name": "Hayyan Hami",
+    "url": "https://github.com/hayyaun"
+  },
+  "homepage": "https://github.com/hayyaun/dwork/tree/main/integrations/agents",
+  "repository": "https://github.com/hayyaun/dwork",
+  "license": "MIT",
+  "keywords": [
+    "development",
+    "workspaces",
+    "docker",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./integrations/agents/codex.mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Dwork",
+    "shortDescription": "Inspect and plan local development workspaces",
+    "longDescription": "Configure development workspaces, inspect registered services and preview changes with Dwork. Use the existing local CLI and review lifecycle commands in your own terminal. No remote service or unattended lifecycle actions.",
+    "developerName": "Hayyan Hami",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/hayyaun/dwork",
+    "composerIcon": "./integrations/vscode/media/dwork.png",
+    "logo": "./integrations/vscode/media/dwork.png",
+    "brandColor": "#28313B",
+    "defaultPrompt": [
+      "List my registered Dwork workspaces and their statuses.",
+      "Preview the plan for switching to a Dwork workspace.",
+      "Review this project's dwork.yml without starting services."
+    ],
+    "privacyPolicyURL": "https://github.com/hayyaun/dwork/blob/main/integrations/agents/privacy.md"
+  }
+}

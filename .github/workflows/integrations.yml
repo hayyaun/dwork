@@ -6,13 +6,21 @@ on:
       - 'integrations/**'
       - 'lib/**'
       - 'schemas/**'
+      - 'skills/**'
+      - '.agents/plugins/**'
+      - '.claude-plugin/**'
+      - '.codex-plugin/**'
       - '.github/workflows/integrations.yml'
   push:
-    branches: [main]
+    branches: [main, 'integrations/**']
     paths:
       - 'integrations/**'
       - 'lib/**'
       - 'schemas/**'
+      - 'skills/**'
+      - '.agents/plugins/**'
+      - '.claude-plugin/**'
+      - '.codex-plugin/**'
       - '.github/workflows/integrations.yml'
   workflow_dispatch:
 
@@ -46,3 +54,56 @@ jobs:
           npm ci --ignore-scripts
           npm run typecheck
           npm test
+
+  new-adapters:
+    name: Desktop, terminal, CI and agent integration checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install headless test prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs libglib2.0-bin dbus tmux
+          python -m pip install -r requirements.txt -r integrations/kde/requirements.txt .
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/nvim.tar.gz" https://github.com/neovim/neovim/releases/download/v0.11.5/nvim-linux-x86_64.tar.gz
+          echo "b2f91117be5b5ea39edd7297156dc2a4a8df4add6c95a90809a8df19e7ab6f52  $RUNNER_TEMP/nvim.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/nvim.tar.gz" -C "$RUNNER_TEMP"
+      - name: Neovim picker and interactive CLI regression
+        run: NVIM="$RUNNER_TEMP/nvim-linux-x86_64/bin/nvim" python3 integrations/neovim/tests/smoke.py
+      - name: tmux selector and isolated native server
+        run: |
+          python -B -m unittest discover -s integrations/tmux/tests -v
+          python -B integrations/tmux/tests/native_smoke.py
+      - name: KDE KRunner provider and session D-Bus
+        run: python -B -m unittest discover -s integrations/kde/tests -v
+      - name: GNOME GJS bridge and extension package
+        working-directory: integrations/gnome
+        run: |
+          node --test tests/contract.test.mjs
+          python -B -m unittest discover -s tests -v
+          for file in contract.js dwork_client.js extension.js prefs.js; do node --check "$file"; done
+          glib-compile-schemas --strict --dry-run schemas
+          python -B build.py
+      - name: Dwork Action validation regression
+        run: DWORK_TEST_EXECUTABLE="$(command -v dwork)" python -B -m unittest discover -s integrations/github-action/tests -v
+      - name: Agent plugin packages and local read-only MCP
+        run: |
+          python -B -m unittest discover -s integrations/agents -p 'test_*.py' -v
+          python3 integrations/agents/package.py --outdir "$RUNNER_TEMP/dwork-agent-packages"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dwork-integration-packages
+          path: |
+            integrations/gnome/dist/*.zip
+            ${{ runner.temp }}/dwork-agent-packages/*
+          if-no-files-found: error

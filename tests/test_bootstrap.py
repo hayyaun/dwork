@@ -155,6 +155,20 @@ raise SystemExit(int(os.environ.get("BOOTSTRAP_TEST_GIT_EXIT", "0")))
         self.assertFalse(Path(make["cwd"]).exists())
         self.assert_temporary_files_cleaned()
 
+    def test_skill_install_is_an_optional_instruction_only(self):
+        result = self.run_bootstrap()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("npx skills add hayyaun/dwork --skill dwork -g", result.stdout)
+        self.assertEqual([event["tool"] for event in self.events()], ["git", "make"])
+        self.assert_temporary_files_cleaned()
+
+    def test_no_skill_instruction_for_failed_or_staged_install(self):
+        for extra in ({"BOOTSTRAP_TEST_MAKE_EXIT": "1"}, {"DESTDIR": str(self.root / "stage")}):
+            with self.subTest(environment=extra):
+                result = self.run_bootstrap(env={**self.env, **extra})
+                self.assertNotIn("npx skills add", result.stdout)
+                self.assert_temporary_files_cleaned()
+
     def test_custom_python_prefix_and_make_controls_are_preserved(self):
         python = self.bin / "python with spaces"
         python.symlink_to(self.bin / "python3")
