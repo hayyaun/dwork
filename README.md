@@ -1,132 +1,111 @@
 <div align="center">
 
-<img src="docs/assets/readme-hero.png" alt="dwork — switch your development workspace with one command" width="100%">
+<img src="docs/assets/readme-hero.png" alt="Dwork — switch your development workspace with one command" width="100%">
 
 <p><strong>Your project. Its containers. Your terminals. One command.</strong></p>
 
 <p>
+  <a href="https://github.com/hayyaun/dwork/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hayyaun/dwork?style=flat-square&color=3fb950"></a>
   <a href="docs/installation/README.md"><img alt="Linux, macOS, and WSL2" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20WSL2-3fb950?style=flat-square"></a>
-  <a href="#install"><img alt="Install with curl" src="https://img.shields.io/badge/install-curl-3fb950?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3fb950?style=flat-square"></a>
   <a href="https://github.com/hayyaun/dwork/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/hayyaun/dwork?style=flat-square"></a>
 </p>
 
-<a href="#get-started">Get started</a> ·
-<a href="examples/README.md">Examples</a> ·
-<a href="docs/README.md">Documentation</a>
+<p>
+  <a href="#get-started"><strong>Get started</strong></a> ·
+  <a href="#see-it-in-action">Watch the film</a> ·
+  <a href="#optional-integrations">Integrations</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="docs/README.md">Docs</a>
+</p>
 
 </div>
 
-`dwork` switches your development workspace. It resumes a project's existing
-containers, waits for healthy dependencies, and opens your commands and browser URLs.
-Switches stop eligible registered workspaces; locked workspaces and unregistered
-projects stay running. Use `dwork scan` to find and remember existing projects;
-see [getting started](#get-started).
+**Dwork is a local development workspace manager.** Switch between projects
+without remembering which containers, terminals, host services, or browser tabs
+you need to start each time. Describe your environment once, then let Dwork
+bring it back in the right order.
 
-The 0.7.0 CLI adds an optional frontend protocol, read-only scan results, container
-resource metrics, Kitty support, and explicit Linux user systemd Host Services. [Shipyard for Noctalia](https://github.com/hayyaun/shipyard)
-is an example of a separate graphical frontend. An independent [Dwork plugin for Noctalia](integrations/noctalia/dwork/README.md) with an opt-in versioned IPC adapter is in development; it rejects malformed requests without launching Dwork. No GUI is required to use dwork.
+## See it in action
 
-## Optional integrations
+A 39-second product tour: discover workspaces, review a switch plan, start
+dependencies in order, and keep unrelated projects running.
 
-Install [Dwork CLI 0.7.0 or newer](#install) first, then choose the clients you need.
-These integrations are installed separately; none is required by the CLI.
+https://github.com/user-attachments/assets/f845c766-738b-407b-8a7d-6c7f465ca65f
 
-- **Editor:** Dwork Workspaces — [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hayyaun.dwork) · [Open VSX](https://open-vsx.org/extension/hayyaun/dwork) · [Setup and usage](integrations/vscode/README.md).
-- **AI tools:** Dwork MCP (read-only discovery and planning) — [PyPI](https://pypi.org/project/dwork-mcp/) · [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.hayyaun%2Fdwork) · [Client setup](integrations/mcp/README.md).
-- **Desktop:** [Noctalia](integrations/noctalia/dwork/README.md) (community submission pending) and [Raycast](integrations/raycast/README.md) (macOS source preview, not yet in the Store).
+[Try it yourself ↓](#get-started)
 
-[All integrations and platform requirements](integrations/README.md).
+## Why Dwork?
 
-## Install
+Docker Compose manages containers. A development workspace is often more than
+that: an API running on the host, a frontend watcher, a database, and a browser
+page that is only useful once the server is ready. Dwork coordinates those pieces
+without replacing Compose or your editor.
+
+| Capability | What it means for your workflow |
+| --- | --- |
+| **Discover** | Discover `dwork.yml` workspaces, select existing Compose-only projects, and inspect saved workspace status. |
+| **Switch** | Preview and confirm the transition from one saved workspace to another, from any directory. |
+| **Orchestrate** | Resume existing containers, wait for health checks, launch tracked commands and host services, then open ready URLs. |
+| **Protect** | Keep locked and unregistered projects running; manage only eligible registered workloads. |
+
+> [!IMPORTANT]
+> Dwork resumes existing containers. It never creates, rebuilds, or removes them.
+> Complete the project's initial setup and migrations first. Host-only workspaces
+> do not require Docker.
+
+## Get started
+
+### Install
 
 ```sh
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/hayyaun/dwork/main/install.sh)"
 ```
 
 Installs the latest `main` source for your user with isolated Python dependencies.
-No `sudo` or shell sourcing required. If `~/.local/bin` is missing from `PATH`,
-the installer prints the line to add it.
+No `sudo` or shell sourcing is required. If `~/.local/bin` is missing from
+`PATH`, the installer prints the line to add it.
 
-Requires Git, Make, curl, and Python with `venv`: **3.10+ on Linux/WSL2** or
-**3.13+ on macOS**. Container workspaces also need Docker and Docker Compose;
+**Prerequisites:** Git, Make, curl, and Python with `venv` (3.10+ on Linux/WSL2,
+3.13+ on macOS). Container workspaces also need Docker and Docker Compose;
 terminal tasks need a [supported terminal](docs/terminals/README.md).
 
-[Inspect the installer](install.sh) ·
-[Installation, updates, and removal](docs/installation/README.md) ·
-[v0.7.0 release packages](https://github.com/hayyaun/dwork/releases/tag/v0.7.0) ·
-[Releases and package checks](docs/publishing/README.md)
+[Inspect the installer](install.sh) · [Installation guide](docs/installation/README.md)
+· [v0.7.0 release packages](https://github.com/hayyaun/dwork/releases/tag/v0.7.0)
 
-### Optional tray companion
-
-Switch saved workspaces from your desktop tray. On **native Linux or macOS**,
-include the separate tray package during installation:
-
-```sh
-TRAY=1 sh -c "$(curl -fsSL https://raw.githubusercontent.com/hayyaun/dwork/main/install.sh)"
-```
-
-[Prerequisites and manual launch](docs/installation/README.md#optional-native-tray).
-Installation does not launch the tray or enable login startup. Native Linux/macOS
-users can optionally run `dwork-tray --autostart enable` for their next graphical
-login. [Startup options](docs/companion/README.md#startup-at-login-is-opt-in).
-
-On **Windows/WSL2**, use the [portable ZIP](https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-tray-0.2.3-windows-x64.zip);
-no separate Windows Python is needed.
-[Windows setup](docs/companion/README.md#set-up-the-portable-app) ·
-[Optional sign-in startup](docs/companion/README.md#windowswsl-start-at-sign-in-with-a-shortcut).
-
-## Get started
-
-Watch the 42-second demo:
-
-https://github.com/user-attachments/assets/2bec83a2-a3e3-4c21-bb5f-c950d206d61e
-
-Find your projects, then switch to one:
+### Discover and switch
 
 ```sh
 cd ~/projects
-dwork scan           # Find and remember workspaces
-dwork list           # Show their names
-dwork switch my-app  # Use a name from the list
+dwork scan           # Discover workspaces and select Compose projects
+dwork list           # See saved workspaces
+dwork switch my-app  # Pick a name from the list
 ```
 
-`scan` finds `dwork.yml` workspaces and lets you select existing Compose projects,
-including those with `compose.yml`. See [Describe your workspace](#describe-your-workspace).
-It saves projects without starting or stopping anything. Switching shows
-the plan and asks for confirmation.
+Scanning registers discovered `dwork.yml` workspaces and lets you select
+Compose-only projects; it never starts or stops workloads. When you switch, Dwork
+shows the plan and asks for confirmation. Want to inspect it without making
+changes?
 
-For a new config, use [agent setup](#let-your-coding-agent-set-it-up) or run `dwork init` inside your
-project. This creates a starter `dwork.yml`. Since CLI 0.6.1, it also adds
-guidance to `AGENTS.md` so coding agents know to start the environment with dwork
-and keep the config up to date. Existing Compose projects work without a `dwork.yml`.
+```sh
+dwork switch my-app --dry-run
+```
 
-> dwork starts existing containers. It never creates, rebuilds, or removes them.
-> Complete your project's initial setup and migrations first.
+Existing Compose projects work without a `dwork.yml`. For a new configuration,
+run `dwork init` inside the project to create a starter file and add workspace
+guidance to `AGENTS.md` for coding agents.
 
-[All commands](docs/usage/README.md) ·
-[Scanning, groups, and locks](docs/workspaces/README.md)
-
-For graphical frontends, current source exposes read-only JSON discovery and
-resource sampling, explicit selected registration and live-plan confirmations.
-Native Linux terminal support also includes Kitty, with isolated tab sessions.
-See [frontend integration](docs/usage/README.md#local-graphical-frontend-integration)
-and [terminal launchers](docs/terminals/README.md#kitty-native-linux). Check
-`dwork --help` for support in your installed build.
-
+[All commands](docs/usage/README.md) · [Workspaces, groups, and locks](docs/workspaces/README.md)
 
 ## Describe your workspace
 
-CLI 0.6.1+ accepts an optional top-level `name: my-app` in `dwork.yml` as the
-default for new registrations and `scan`. Omit it to keep the existing
-Compose-project/directory default. Explicit `dwork register NAME` and saved names
-take precedence; this does not rename the Compose project.
-See [workspace naming](docs/configuration/README.md#name).
-
-For a backend with a database, put this `dwork.yml` beside your Compose file:
+Put a small `dwork.yml` beside your Compose file to define what starts and when.
+For example, a backend that waits for PostgreSQL and opens its URL when ready:
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/hayyaun/dwork/main/schemas/dwork.schema.json
 version: 1
+name: my-app
 compose:
   enabled: true
   services: [postgres]
@@ -144,37 +123,101 @@ browsers:
       timeout: 60
 ```
 
-**Start the database → wait for healthy → open the backend → open its URL when ready.**
-Missing containers or failed health checks block dependent tasks.
+**PostgreSQL starts → health check passes → backend opens → browser opens when ready.**
 
-[Copy a full-stack, Compose-only, or host-only example](examples/README.md) ·
-[Configuration reference](docs/configuration/README.md)
+Missing containers or failed health checks block dependent tasks. The optional
+`name` sets the default saved workspace name; it does not rename the Compose
+project. Explicit registrations take precedence.
 
-For long-running Linux services, use [`host_services`](docs/configuration/README.md#host_services)
-to manage exact project-owned user systemd units instead of relaunching terminal
-commands. Reuse an active unit, wait for Docker or host-service readiness, and stop
-registered units in reverse dependency order. A declared command can recreate a
-missing transient unit. No system units or unrelated services are managed.
+Choose an example to start from:
+
+- [Full-stack workspace](examples/full-stack.yml) — containers, backend, frontend and browser.
+- [Compose-only workspace](examples/compose-only.yml) — reuse existing services.
+- [Host-only workspace](examples/host-only.yml) — commands without Docker.
+
+For long-running Linux services, Dwork 0.7.0 also supports
+[project-owned user systemd host services](docs/configuration/README.md#host_services):
+reuse active units, wait for dependencies, and stop them in reverse dependency
+order. It does not manage system units or unrelated services.
+
+[Configuration reference](docs/configuration/README.md) · [Workspace naming](docs/configuration/README.md#name)
+· [Kitty and other terminals](docs/terminals/README.md)
 
 ## Let your coding agent set it up
 
-Install the optional agent skill with Node.js 22.20+:
+Prefer describing your workflow to an agent instead of writing YAML by hand?
+Install the optional skill with Node.js 22.20+:
 
 ```sh
 npx skills add hayyaun/dwork --skill dwork -g
 ```
 
-Then ask your agent: **"Use the dwork skill to create dwork.yml for this project."**
-The skill inspects your existing commands and Compose services.
-[Agent setup and usage](docs/skills/README.md)
+Then ask: **"Use the dwork skill to create dwork.yml for this project."**
+
+The skill inspects your existing commands and Compose services. Review the
+generated configuration and activation plan before starting anything.
+[Agent setup and usage](docs/skills/README.md).
+
+## Optional integrations
+
+Use the CLI by itself, or choose the interface that fits how you work.
+All clients are optional and installed independently of Dwork CLI 0.7.0+.
+
+| Client | What you get | Availability |
+| --- | --- | --- |
+| **[VS Code](integrations/vscode/README.md)** | Workspace sidebar, picker and lifecycle commands | [Marketplace](https://marketplace.visualstudio.com/items?itemName=hayyaun.dwork) · [Open VSX](https://open-vsx.org/extension/hayyaun/dwork) |
+| **[MCP](integrations/mcp/README.md)** | Read-only discovery and plans for coding agents | [PyPI](https://pypi.org/project/dwork-mcp/) · [Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.hayyaun%2Fdwork) |
+| **[Desktop tray](docs/companion/README.md)** | Switch saved workspaces from your system tray | [Install](#optional-tray-companion) |
+| **[Noctalia](integrations/noctalia/dwork/README.md)** | Desktop workspace panel and opt-in IPC | [Community submission pending](https://github.com/noctalia-dev/community-plugins/discussions/2017) |
+| **[Raycast](integrations/raycast/README.md)** | Workspace actions from the macOS launcher | Source preview; not in the Store yet |
+
+Dwork remains the lifecycle engine: the CLI owns confirmations, locks and
+scope checks. The independent [Shipyard prototype](https://github.com/hayyaun/shipyard)
+demonstrates an optional graphical integration. See the [integration contracts](integrations/README.md)
+and [frontend protocol](docs/usage/README.md#local-graphical-frontend-integration)
+for read-only JSON discovery, resource sampling and live-plan confirmations.
+
+### Optional tray companion
+
+<details>
+<summary><strong>Install the native or Windows/WSL2 tray app</strong></summary>
+
+On native Linux and macOS, install the separate tray package with the CLI:
+
+```sh
+TRAY=1 sh -c "$(curl -fsSL https://raw.githubusercontent.com/hayyaun/dwork/main/install.sh)"
+```
+
+On Windows/WSL2, use the [portable ZIP](https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-tray-0.2.3-windows-x64.zip);
+no separate Windows Python is needed.
+
+Installation does not launch the tray or enable startup at login. Native Linux
+and macOS users can opt in with `dwork-tray --autostart enable`.
+
+[Native prerequisites and manual launch](docs/installation/README.md#optional-native-tray)
+· [Windows setup](docs/companion/README.md#set-up-the-portable-app)
+· [Startup options](docs/companion/README.md#startup-at-login-is-opt-in)
+· [Windows sign-in startup](docs/companion/README.md#windowswsl-start-at-sign-in-with-a-shortcut)
+
+</details>
 
 ## Explore more
 
-- [Bash and Zsh completion, including macOS Bash 3.2](docs/completion/README.md)
-- [Terminal options and background tasks](docs/terminals/README.md)
-- [Browser selection and readiness checks](docs/browsers/README.md)
-- [Optional tray companion](docs/companion/README.md), including a portable Windows app for WSL and a [replaceable icon](docs/companion/README.md#tray-icon)
-- [Development, tests, and package build prerequisites](docs/development/README.md)
-- [Landing website source](site/) with a transparent favicon · [Preview, publishing, and SEO guide](docs/website/README.md); run `make serve` to preview at http://localhost:8000
-- [Social preview artwork](docs/assets/github-social-card-v2.png) · [Project media](docs/promotion/README.md)
-- [All documentation](docs/README.md)
+| Topic | Guide |
+| --- | --- |
+| Daily workflows | [Usage](docs/usage/README.md) · [Groups and locks](docs/workspaces/README.md) · [Bash and Zsh completion](docs/completion/README.md) |
+| Customize | [Configuration](docs/configuration/README.md) · [Terminal launchers](docs/terminals/README.md) · [Browser readiness](docs/browsers/README.md) |
+| Integrate | [JSON status](docs/json/README.md) · [Integration contracts](integrations/README.md) |
+| Contribute | [Development and tests](docs/development/README.md) · [Packaging](packaging/README.md) · [Publishing](docs/publishing/README.md) |
+| Project media | [Promotion guide](docs/promotion/README.md) · [Social preview](docs/assets/github-social-card-v2.png) · [Website guide](docs/website/README.md) |
+
+[**Browse all documentation →**](docs/README.md)
+
+---
+
+<div align="center">
+
+Open source, licensed under <a href="LICENSE">MIT</a>.<br>
+If Dwork helps you stay in flow, <a href="https://github.com/hayyaun/dwork">star the project</a>.
+
+</div>

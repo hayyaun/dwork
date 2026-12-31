@@ -21,7 +21,8 @@ It never creates, rebuilds, recreates, or removes containers.
 The [project README](https://github.com/hayyaun/dwork) covers getting started,
 workspace configuration, and optional agent setup in that order. Use the bundled
 reference for advanced commands.
-The README's Get started section also includes a short video demonstration.
+The README's [See it in action](https://github.com/hayyaun/dwork#see-it-in-action)
+section includes a short animated product tour; Get started contains the runnable commands.
 For a concise project overview, see the repository's `site/` landing-page source;
 the [website guide](https://github.com/hayyaun/dwork/blob/main/docs/website/README.md)
 covers local preview, publication, canonical metadata, social previews, and crawler files. The site reuses the companion's original tray
