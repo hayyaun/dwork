@@ -35,6 +35,7 @@
       <nav aria-label="Main navigation">
         <a href="#how-it-works">How it works</a>
         <a href="#get-started">Get started</a>
+        <a href="#download">Download</a>
         <a href="#docs">Docs</a>
         <a class="github-link" href="https://github.com/hayyaun/dwork">GitHub <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
       </nav>
@@ -101,6 +102,172 @@ dwork list
 dwork switch my-app</code></pre></div>
             <p class="code-note">Replace <code>my-app</code> with a saved name. Scanning saves projects without starting or stopping anything. Switching shows the plan and asks for confirmation.</p>
           </div>
+        </div>
+      </section>
+
+      <section class="download-section" id="download" aria-labelledby="download-title">
+        <div class="wrap section-space">
+          <div class="download-heading">
+            <div><p class="eyebrow">Find your fit</p><h2 id="download-title">Dwork, wherever<br>you work.</h2><p>Start with the CLI. Then bring your workspaces into your favorite tools, one little integration at a time.</p></div>
+            <div class="download-legend" aria-label="Availability labels"><span class="download-status status-available">Available</span><span class="download-status status-source">Source / local</span><span class="download-status status-review">Pending review</span></div>
+          </div>
+          <section class="download-group" aria-labelledby="cli-methods-title">
+            <div class="download-group-heading"><div><span class="download-group-number" aria-hidden="true">01</span><h3 id="cli-methods-title">Install Dwork</h3></div><p>The small command-line tool at the heart of every integration.</p></div>
+            <div class="download-grid download-grid-core">
+              <article class="download-card download-card-featured" data-tone="mint">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/terminal.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Recommended</span></div>
+                <div><h4>Shell installer</h4><p>Linux, macOS &amp; WSL2. User-level setup with isolated Python dependencies.</p></div>
+                <div class="download-links"><a href="#get-started" aria-label="Install command — Shell installer">Install command <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 12h12m-5-5 5 5-5 5"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/install.sh" aria-label="Inspect source — Shell installer">Inspect source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="slate">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/github.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Stable release</span></div>
+                <div><h4>GitHub Releases</h4><p>Versioned and checksummed packages, portable files and source.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/tag/v0.7.0" aria-label="Release v0.7.0 — GitHub Releases">Release v0.7.0 <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/SHA256SUMS" aria-label="SHA256SUMS — GitHub Releases">SHA256SUMS <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="peach">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/git.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Source</span></div>
+                <div><h4>Source checkout</h4><p>Clone the repository and install with Make. A good fit for contributors.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/docs/installation/README.md#install-from-a-checkout" aria-label="Installation guide — Source checkout">Installation guide <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+            </div>
+          </section>
+          <section class="download-group" aria-labelledby="native-packages-title">
+            <div class="download-group-heading"><div><span class="download-group-number" aria-hidden="true">02</span><h3 id="native-packages-title">Pick a package</h3></div><p>The v0.7.0 package files come from GitHub Releases. Verify the checksums before installing.</p></div>
+            <div class="download-grid">
+              <article class="download-card" data-tone="yellow">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/python.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Release asset</span></div>
+                <div><h4>Python</h4><p>Core CLI wheel or source distribution. Install with pipx or uv after download.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork_cli-0.7.0-py3-none-any.whl" aria-label="Wheel — Python">Wheel <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork_cli-0.7.0.tar.gz" aria-label="Source archive — Python">Source archive <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="rose">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/debian.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Release asset</span></div>
+                <div><h4>Debian &amp; Ubuntu</h4><p>Download the .deb package and install it locally with apt.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork_0.7.0-1_all.deb" aria-label="Download .deb — Debian &amp; Ubuntu">Download .deb <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="blue">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/fedora.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Release asset</span></div>
+                <div><h4>Fedora</h4><p>RPM package built for Fedora 44.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-0.7.0-1.fc44.noarch.rpm" aria-label="Download .rpm — Fedora">Download .rpm <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/archlinux.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Release asset</span></div>
+                <div><h4>Arch Linux</h4><p>Verified pacman package for Arch rolling.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-0.7.0-1-any.pkg.tar.zst" aria-label="Download package — Arch Linux">Download package <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="yellow">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/homebrew.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Local recipe</span></div>
+                <div><h4>Homebrew</h4><p>Prepared formula for a local tap. No public tap yet.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/packaging/homebrew/README.md" aria-label="Formula guide — Homebrew">Formula guide <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/archlinux.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Local recipe</span></div>
+                <div><h4>AUR</h4><p>Prepared PKGBUILD. Not yet published to AUR.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/packaging/aur/README.md" aria-label="AUR recipe — AUR">AUR recipe <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+            </div>
+          </section>
+          <p class="download-note"><strong>Already installed the CLI?</strong> Choose any optional integration below. They are distributed separately and use your existing Dwork 0.7.0+ installation. No need to install a second CLI.</p>
+          <section class="download-group" aria-labelledby="editor-tools-title">
+            <div class="download-group-heading"><div><span class="download-group-number" aria-hidden="true">03</span><h3 id="editor-tools-title">Your editor & terminal</h3></div><p>Keep switching workspaces right where you write code.</p></div>
+            <div class="download-grid">
+              <article class="download-card" data-tone="blue">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/vscode.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>VS Code</h4><p>Workspace sidebar, picker and lifecycle commands.</p></div>
+                <div class="download-links"><a href="https://marketplace.visualstudio.com/items?itemName=hayyaun.dwork" aria-label="VS Code Marketplace — VS Code">VS Code Marketplace <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="lilac">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/openvsx.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>Open VSX</h4><p>The same Dwork extension for compatible editors.</p></div>
+                <div class="download-links"><a href="https://open-vsx.org/extension/hayyaun/dwork" aria-label="Open VSX Registry — Open VSX">Open VSX Registry <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="slate">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/jetbrains.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-review">In review</span></div>
+                <div><h4>JetBrains IDEs</h4><p>Native workspace tool window. Marketplace submission awaiting review.</p></div>
+                <div class="download-links"><a href="https://plugins.jetbrains.com/plugin/38067-dwork-workspaces" aria-label="Marketplace status — JetBrains IDEs">Marketplace status <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/integrations/jetbrains/README.md" aria-label="Build from source — JetBrains IDEs">Build from source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="mint">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/neovim.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Source</span></div>
+                <div><h4>Neovim</h4><p>Native Lua picker and interactive workspace commands.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/neovim/README.md" aria-label="Install from source — Neovim">Install from source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="mint">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/tmux.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Source</span></div>
+                <div><h4>tmux</h4><p>A terminal-native workspace picker in its own tmux window.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/tmux/README.md" aria-label="Install from source — tmux">Install from source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+            </div>
+          </section>
+          <section class="download-group" aria-labelledby="desktop-tools-title">
+            <div class="download-group-heading"><div><span class="download-group-number" aria-hidden="true">04</span><h3 id="desktop-tools-title">Your desktop</h3></div><p>Workspaces are only a click, shortcut or command away.</p></div>
+            <div class="download-grid">
+              <article class="download-card" data-tone="dwork">
+                <div class="download-card-top"><span class="download-icon"><img src="./logo.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Available</span></div>
+                <div><h4>Dwork tray</h4><p>The optional native tray companion for Linux and macOS.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/docs/installation/README.md#optional-native-tray" aria-label="Native tray install — Dwork tray">Native tray install <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/windows.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Release asset</span></div>
+                <div><h4>Windows tray</h4><p>Portable companion for Windows hosts running Dwork in WSL2.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/releases/download/v0.7.0/dwork-tray-0.2.3-windows-x64.zip" aria-label="Download ZIP — Windows tray">Download ZIP <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 18v3h14v-3"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/docs/companion/README.md#windows-and-wsl" aria-label="Setup guide — Windows tray">Setup guide <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="slate">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/gnome.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-review">In review</span></div>
+                <div><h4>GNOME Shell</h4><p>Workspace actions from the GNOME panel. Submitted to Extensions.</p></div>
+                <div class="download-links"><a href="https://extensions.gnome.org/extension/12577/dwork-workspaces/" aria-label="Extension status — GNOME Shell">Extension status <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/integrations/gnome/README.md" aria-label="Build from source — GNOME Shell">Build from source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/kde.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Source</span></div>
+                <div><h4>KDE Plasma</h4><p>KRunner workspace search and interactive terminal handoff.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/kde/README.md" aria-label="Install from source — KDE Plasma">Install from source <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="lilac">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/noctalia.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-review">Proposal</span></div>
+                <div><h4>Noctalia</h4><p>Workspace panel with opt-in IPC. Community invitation pending.</p></div>
+                <div class="download-links"><a href="https://github.com/noctalia-dev/community-plugins/discussions/2017" aria-label="Community discussion — Noctalia">Community discussion <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/integrations/noctalia/dwork/README.md" aria-label="Source guide — Noctalia">Source guide <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="rose">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/raycast.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-review">Draft PR</span></div>
+                <div><h4>Raycast</h4><p>Workspace picker and review flow on macOS. Store draft PR opened; not in the Store yet.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/raycast/README.md" aria-label="Install locally — Raycast">Install locally <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/raycast/extensions/pull/36372" aria-label="Store draft PR — Raycast">Store draft PR <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+            </div>
+          </section>
+          <section class="download-group" aria-labelledby="agents-automation-title">
+            <div class="download-group-heading"><div><span class="download-group-number" aria-hidden="true">05</span><h3 id="agents-automation-title">Agents & automation</h3></div><p>Give local AI tools a read-only workspace view, or validate configurations in CI.</p></div>
+            <div class="download-grid">
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/pypi.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>PyPI</h4><p>The separate dwork-mcp Python package, not the core CLI.</p></div>
+                <div class="download-links"><a href="https://pypi.org/project/dwork-mcp/" aria-label="View dwork-mcp — PyPI">View dwork-mcp <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="slate">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/modelcontextprotocol.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>MCP Registry</h4><p>Discover the local MCP server for workspace status and plans.</p></div>
+                <div class="download-links"><a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.hayyaun%2Fdwork" aria-label="Registry entry — MCP Registry">Registry entry <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://github.com/hayyaun/dwork/blob/main/integrations/mcp/README.md" aria-label="Setup guide — MCP Registry">Setup guide <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="peach">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/claude.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Local plugin</span></div>
+                <div><h4>Claude Code</h4><p>Install via the Dwork repository marketplace; public directory not yet listed.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/agents/README.md#claude-code" aria-label="Local install — Claude Code">Local install <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="mint">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/openai.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-source">Local plugin</span></div>
+                <div><h4>Codex</h4><p>Dwork skill and local MCP via the repository marketplace. Public directory not yet listed.</p></div>
+                <div class="download-links"><a href="https://github.com/hayyaun/dwork/blob/main/integrations/agents/README.md#codex--chatgpt-desktop-local-execution" aria-label="Local install — Codex">Local install <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="sky">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/agentskills.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>skills.sh</h4><p>Configuration guidance for supported coding agents.</p></div>
+                <div class="download-links"><a href="https://www.skills.sh/hayyaun/dwork/dwork" aria-label="View Dwork skill — skills.sh">View Dwork skill <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+              <article class="download-card" data-tone="blue">
+                <div class="download-card-top"><span class="download-icon"><img src="./icons/githubactions.svg" alt="" width="32" height="32" loading="lazy"></span><span class="download-status status-available">Published</span></div>
+                <div><h4>GitHub Actions</h4><p>Read-only Dwork Validate action for pull requests and CI.</p></div>
+                <div class="download-links"><a href="https://github.com/marketplace/actions/dwork-validate" aria-label="Action Marketplace — GitHub Actions">Action Marketplace <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+              </article>
+            </div>
+          </section>
+          <p class="download-fineprint">Source and local plugins have their own prerequisites. Review their guides before installing. Pending listings are not yet available for marketplace installation.</p>
         </div>
       </section>
 
