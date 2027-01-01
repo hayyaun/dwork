@@ -342,7 +342,7 @@ h1 span { color: var(--accent); }
    geometry, spacing and the native squircle shape do not shift. Section
    dividers, the hero terminal, logo tiles and semantic pills stay intact. */
 :is(.workflow-grid article, .setup-step, .setup-notes, .getting-started .code-block,
-    .download-card, .download-note, .config-code, .doc-link) {
+    .download-card, .download-note, .doc-link) {
   border-color: transparent;
 }
 :is(.workflow-grid article, .setup-step, .download-card, .doc-link):is(:hover, :focus-within) {
