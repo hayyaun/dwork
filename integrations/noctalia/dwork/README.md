@@ -16,7 +16,7 @@ The minimum CLI is Dwork 0.7.0; optional display icons require a CLI version tha
 
 ## Usage
 
-Open the panel, search your registered workspaces, or choose Scan to discover candidate directories. Each workspace shows its own container and host-service state; use the action buttons to Start, Switch, Stop, Lock or Unlock. The read-only documentation sample is available via `noctalia msg panel-open hayyaun/dwork:manager sample`; it uses synthetic data and disables every mutation.
+Open the panel, search your registered workspaces, or choose Scan to discover candidate directories. Each workspace shows its own container and host-service state; use the action buttons to Start, Switch, Stop, Lock or Unlock. The read-only documentation sample is available via `noctalia msg panel-open hayyaun/dwork:manager sample`; it uses the InShopa, Ekipma, Social Puppy and Tactic project names and bundled illustrative brand marks with synthetic paths, status and metrics, and disables every mutation. No real workspace inventory is queried.
 
 ## Requirements
 
@@ -79,6 +79,6 @@ Operation state always has `running`; an idle response has no ID. A session adds
 
 The plugin invokes its bundled, auditable Python adapter and installed Dwork CLI only for explicit operations or inventory, and reads small local icon assets supplied by Dwork. IPC and operation state are in private user-owned runtime directories (`hayyaun-dwork-ipc-v1`, `hayyaun-dwork-noctalia`), including workspace paths, bounded operation output, and exact-ID confirmations. No data leaves the machine through this plugin; Dwork may interact with the user's configured Docker target and project-owned services as documented by Dwork. No idle process polls the CLI. The standalone panel and external integration use the same bridge.
 
-![Standalone Dwork panel with synthetic sample workspaces](assets/preview.webp)
+![Native glass panel showing InShopa, Ekipma, Social Puppy and Tactic with synthetic status](assets/preview.webp)
 
 The independent companion evolved from the [MIT Shipyard Workspaces prototype](https://github.com/hayyaun/shipyard). Thanks to [Ishan0121](https://github.com/Ishan0121), original Shipyard author, for reviewing the prototype and proposing the independent IPC design. See [discussion #2011](https://github.com/noctalia-dev/community-plugins/issues/2011).

@@ -36,7 +36,11 @@ local function pill(text, active)
   })
 end
 
+local sampleIcons = {["InShopa"]="inshopa.png", ["Ekipma"]="ekipma.png", ["Social Puppy"]="social-puppy.png", ["Tactic"]="tactic.png"}
 local function workspaceIcon(w)
+  if sample and sampleIcons[w.name] then
+    return ui.image({path=noctalia.pluginDir().."/assets/sample/"..sampleIcons[w.name],width=28,height=28,fit="contain",radius=4})
+  end
   local icon = type(w.display)=="table" and w.display.icon or nil
   local root = type(w.path)=="string" and w.path:gsub("/+$","") or ""
   if type(icon)=="string" and root~="" and icon:sub(1,#root+1)==root.."/" and not icon:find("/../",1,true) and noctalia.fileExists(icon) then
@@ -220,7 +224,7 @@ end
 render=function()
   local busy=starting or (operation and operation.running)
   local items={ui.row({gap=8,align="center"},{ui.image({path=noctalia.pluginDir().."/assets/logo.svg",width=23,height=23,fit="contain",colorize=true}),ui.label({text=tr("panel.title"),fontSize=16,fontWeight="bold",color="on_surface",flexGrow=1}),ui.button({glyph="refresh",variant="outline",tooltip=tr("panel.refresh"),enabled=not sample and not loading,onClick=function() if busy then poll(false) else refresh() end end}),ui.button({glyph="settings",variant="ghost",tooltip=tr("panel.settings"),onClick=function() noctalia.openSettings() end}),ui.button({glyph="close",variant="ghost",tooltip=tr("panel.close"),onClick=function() panel.close() end})})}
-  if sample then table.insert(items,ui.label({text="Preview · synthetic workspaces (no actions)",fontSize=11,color="on_surface_variant"})) end
+  if sample then table.insert(items,ui.label({text="Preview · sample data (actions disabled)",fontSize=11,color="on_surface_variant"})) end
   if notice then table.insert(items,ui.label({text=notice,fontSize=11,color="primary",maxLines=2})) end
   if errorText then table.insert(items,ui.label({text=errorText,fontSize=12,color="error",maxLines=3})) end
   if starting or operation then table.insert(items,operationView())
@@ -233,7 +237,7 @@ render=function()
     for i,w in ipairs(rows) do if q=="" or w.name:lower():find(q,1,true) or w.path:lower():find(q,1,true) then table.insert(cards,card(w,i)) end end
     if #cards>0 then table.insert(items,ui.scroll({key="workspace-list",flexGrow=1,gap=6,align="stretch"},cards)) elseif not loading then table.insert(items,ui.label({text=tr("panel.no_match"),color="on_surface_variant"})) end
   end
-  panel.render(ui.column({key="dwork-panel",flexGrow=1,gap=10,align="stretch",fill=sample and "surface" or nil},items))
+  panel.render(ui.column({key="dwork-panel",flexGrow=1,gap=10,align="stretch"},items))
 end
 
 local function sampleRows()
@@ -244,14 +248,14 @@ local function sampleRows()
       temporary_locked=locked,containers=total>0 and {running=running,total=total} or nil,host_services=host,tasks={running=0,unresolved=0},members={},
       container_metrics=running>0 and {cpu_percent=8.4,memory_bytes=356515840,sampled_containers=running} or nil}
   end
-  return {workspace("atlas",2,2,2,2,false),workspace("studio",1,3,0,1,false),workspace("docs",0,0,1,1,false),workspace("lab",0,2,0,0,true)}
+  return {workspace("InShopa",2,2,2,2,false),workspace("Ekipma",1,3,0,1,false),workspace("Social Puppy",0,0,1,1,false),workspace("Tactic",0,2,0,0,true)}
 end
 function onOpen(context)
   opened=true; generation=generation+1; polling=false; starting=false; loading=false; metricLoading=false; confirmation=nil; scan=nil; errorText=nil; notice=nil
   sample=tostring(context or "")=="sample"
   if operation and not operation.running then operation=nil end
   if sample then
-    -- Documentation preview only: no CLI, filesystem inventory or mutation.
+    -- Documentation preview only: bundled branding, synthetic data, no CLI or workspace mutation.
     operation=nil; compatible=false; rows=sampleRows(); query=""; render(); return
   end
   local cached=noctalia.state.get("inventory_cache")
