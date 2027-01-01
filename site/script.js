@@ -38,3 +38,35 @@ function updateCodeFocus() {
 }
 updateCodeFocus();
 window.addEventListener("resize", updateCodeFocus);
+
+// Gentle, once-per-element entrance motion. No content gets an initial hidden
+// state: if JS, IntersectionObserver, or animation support is unavailable,
+// the landing page is immediately readable and fully interactive.
+if (
+  "IntersectionObserver" in window &&
+  "matchMedia" in window &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const element = entry.target;
+      element.classList.add("dwork-reveal");
+      const finish = () => element.classList.remove("dwork-reveal");
+      element.addEventListener("animationend", finish, { once: true });
+      element.addEventListener("animationcancel", finish, { once: true });
+      observer.unobserve(element);
+    }
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll(
+    ".hero-copy, .hero-terminal, .section-heading, .workflow-grid article, " +
+    ".setup-step, .download-heading, .download-group-heading, .download-card, " +
+    ".config-copy, .config-code, .docs-heading, .doc-link"
+  ).forEach((element) => {
+    // Small sibling stagger, capped to 60 ms; no long reveal chains.
+    const peers = Array.from(element.parentElement.children);
+    element.style.setProperty("--reveal-delay", `${Math.min(peers.indexOf(element) % 3, 2) * 30}ms`);
+    revealObserver.observe(element);
+  });
+}
